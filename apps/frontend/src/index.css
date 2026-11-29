@@ -142,7 +142,7 @@
       background-color: #063f55;
       background-image:
         linear-gradient(rgb(3 48 69 / 0.72), rgb(3 48 69 / 0.72)),
-        url('glitch.png');
+        url('/assets/glitch.png');
       background-position: center;
       background-size: cover;
       font-family: var(--font-sans);
@@ -186,7 +186,7 @@
     .welcome-screen {
       background-image:
         linear-gradient(110deg, rgb(1 37 55 / 0.82), rgb(4 60 79 / 0.64)),
-        url('glitch.png');
+        url('/assets/glitch.png');
     }
 
     .entry-content {
@@ -251,7 +251,7 @@
       cursor: pointer;
       background-image:
         linear-gradient(rgb(3 48 69 / 0.83), rgb(3 48 69 / 0.83)),
-        url('glitch.png');
+        url('/assets/glitch.png');
     }
 
     .instructions-content {
