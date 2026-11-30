@@ -7,7 +7,7 @@ import MapIcon from "@mui/icons-material/Map";
 import DescriptionIcon from "@mui/icons-material/Description";
 import PhotoCameraIcon from "@mui/icons-material/PhotoCamera";
 import { usePrefersReducedMotion } from "../lib/motion";
-import { isCompactViewport } from "../lib/viewport";
+import { isNarrowViewport } from "../lib/viewport";
 import FloorDirectoryDialog from "./FloorDirectoryDialog";
 import NarrationTranscript from "./NarrationTranscript";
 import GalleryDialog from "./GalleryDialog";
@@ -47,14 +47,20 @@ export default function FloatingMenu({
   const [directoryOpen, setDirectoryOpen] = useState(false);
   const mapButtonRef = useRef(null);
 
-  // Only one overlay is interactive at a time: the directory stays closed
-  // while the gallery or the compact sidebar is open so focus can follow the
-  // active surface. Derived during render so no setState runs inside an effect.
-  const mapModalOpen = directoryOpen && !open && !sidebarOpen;
+  // On phones the sidebar spans the whole screen and covers anything under
+  // it. On tablet and desktop it is narrower, so overlays stay visible and
+  // interactive beside it.
+  const sidebarCoversOverlays = sidebarOpen && isNarrowViewport();
 
-  // Hide the gallery when the compact sidebar covers the viewport. The
+  // Only one overlay is interactive at a time: the directory stays closed
+  // while the gallery is open so focus can follow the active surface. It also
+  // steps aside on phones, where the full-width sidebar covers it. Derived
+  // during render so no setState runs inside an effect.
+  const mapModalOpen = directoryOpen && !open && !sidebarCoversOverlays;
+
+  // Hide the gallery only where the full-width mobile sidebar covers it. The
   // narration audio stays mounted above this flag so playback survives.
-  const hidePanel = sidebarOpen && isCompactViewport();
+  const hidePanel = sidebarCoversOverlays;
 
   // A new recording replaces the previous one from the beginning and closes
   // the transcript so it can never show another recording's text.
@@ -171,7 +177,8 @@ export default function FloatingMenu({
       />
 
       {/* Floor directory dialog (maps button). Always mounted so focus
-      management and aria-hidden can toggle cleanly. */}
+      management and aria-hidden can toggle cleanly. On tablet and desktop it
+      overlays the sidebar (z-60 vs the sidebar's z-30/z-50). */}
       <FloorDirectoryDialog
         open={mapModalOpen}
         onClose={handleMapClose}
@@ -228,9 +235,11 @@ export default function FloatingMenu({
       `}</style>
 
       {/* Narration controls - always mounted so playback controls remain
-      accessible even when the sidebar is open on mobile. */}
+      accessible even when the sidebar is open. z-25 keeps these controls
+      (and the map/gallery buttons) above the compact sidebar backdrop
+      (z-20) while staying below the sidebar itself (z-30/z-50). */}
       <section
-        className={`bg-surface/90 shadow-narration backdrop-blur-narration narrow:bottom-0 narrow:w-full narrow:rounded-t-panel narrow:rounded-b-none compact:w-auto fixed bottom-4 left-1/2 z-7 w-[min(44rem,calc(100%-1.5rem))] -translate-x-1/2 ${transcriptOpen ? "rounded-xl" : "rounded-pill"} compact:px-3 compact:py-[0.6rem] overflow-hidden px-4 py-[0.9rem] ${reduceMotion ? "transition-none" : "transition-all duration-300 ease-in-out"}`}
+        className={`bg-surface/90 shadow-narration backdrop-blur-narration narrow:bottom-0 narrow:w-full narrow:rounded-t-panel narrow:rounded-b-none compact:w-auto fixed bottom-4 left-1/2 z-25 w-[min(44rem,calc(100%-1.5rem))] -translate-x-1/2 ${transcriptOpen ? "rounded-xl" : "rounded-pill"} compact:px-3 compact:py-[0.6rem] overflow-hidden px-4 py-[0.9rem] ${reduceMotion ? "transition-none" : "transition-all duration-300 ease-in-out"}`}
         aria-label="Tour narration controls"
       >
         <div className="compact:gap-[0.4rem] flex flex-wrap items-center justify-center gap-[0.6rem]">

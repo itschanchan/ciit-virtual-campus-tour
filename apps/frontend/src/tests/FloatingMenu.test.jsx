@@ -31,6 +31,33 @@ function mockMatchMedia(matches) {
   }))
 }
 
+// Answers each breakpoint query separately so tablet (compact but not narrow)
+// can be simulated. Unknown queries never match.
+function mockMatchMediaForViewport({ compact = false, narrow = false }) {
+  window.matchMedia = vi.fn((query) => {
+    let matches = false
+
+    if (query.includes("1023px")) {
+      matches = compact
+    }
+
+    if (query.includes("700px")) {
+      matches = narrow
+    }
+
+    return {
+      matches,
+      media: query,
+      onchange: null,
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      dispatchEvent: vi.fn(),
+    }
+  })
+}
+
 describe("FloatingMenu", () => {
   beforeEach(() => {
     vi.restoreAllMocks()
@@ -838,7 +865,8 @@ describe("FloatingMenu", () => {
       expect(getMapBackdrop()).toHaveAttribute("aria-hidden", "true")
     })
 
-    it("closes the directory when the sidebar opens", () => {
+    it("hides the directory on a narrow mobile viewport when the sidebar opens", () => {
+      mockMatchMedia(true)
       const { rerender } = render(<FloatingMenu {...defaultProps} />)
 
       fireEvent.click(screen.getByRole("button", { name: "Open map" }))
@@ -847,6 +875,32 @@ describe("FloatingMenu", () => {
       rerender(<FloatingMenu {...defaultProps} sidebarOpen />)
 
       expect(getMapBackdrop()).toHaveAttribute("aria-hidden", "true")
+    })
+
+    it("keeps the directory open when the sidebar opens on a tablet viewport", () => {
+      mockMatchMediaForViewport({ compact: true, narrow: false })
+      const { rerender } = render(<FloatingMenu {...defaultProps} />)
+
+      fireEvent.click(screen.getByRole("button", { name: "Open map" }))
+
+      rerender(<FloatingMenu {...defaultProps} sidebarOpen />)
+
+      expect(getMapBackdrop()).toHaveAttribute("aria-hidden", "false")
+      expect(
+        screen.getByRole("dialog", { name: "Floor Directory" }),
+      ).toBeInTheDocument()
+    })
+
+    it("opens the directory while the sidebar is open on desktop", () => {
+      mockMatchMedia(false)
+      render(<FloatingMenu {...defaultProps} sidebarOpen />)
+
+      fireEvent.click(screen.getByRole("button", { name: "Open map" }))
+
+      expect(getMapBackdrop()).toHaveAttribute("aria-hidden", "false")
+      expect(
+        screen.getByRole("dialog", { name: "Floor Directory" }),
+      ).toBeInTheDocument()
     })
   })
 })
