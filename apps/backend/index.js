@@ -2,6 +2,8 @@ import dotenv from 'dotenv'
 import express from 'express'
 import cookieParser from 'cookie-parser'
 import cors from 'cors'
+import path from 'path'
+import { fileURLToPath } from 'url'
 import connectDB, { isDatabaseReady } from './config/db.js'
 import AnalyticsEvent from './models/AnalyticsEvents.js'
 import AdminRoutes from './routes/AdminRoutes.js'
@@ -13,6 +15,26 @@ import { errorHandler, notFoundHandler } from './utils/errors.js'
 import verifyToken from "./middleware/verifyToken.js";
 
 dotenv.config()
+
+const __filename = fileURLToPath(import.meta.url)
+const __dirname = path.dirname(__filename)
+
+// Cache-Control headers for immutable static assets (panorama tiles).
+// Tiles are content-addressed and never change, so they can be cached for a year.
+// express.static applies the `immutable` flag; setHeaders adds the debug marker.
+function setImmutableCacheHeaders(res) {
+  res.set('X-Cache-Policy', 'immutable-hashed');
+}
+
+function immutableStaticOptions() {
+  return {
+    maxAge: '1y',
+    immutable: true,
+    etag: false,
+    lastModified: false,
+    setHeaders: setImmutableCacheHeaders,
+  };
+}
 
 // JWT secret is always required; MongoDB vars are required outside test mode
 if (!process.env.JWT_SECRET) {
@@ -44,6 +66,20 @@ app.use(
     credentials: true,
   }),
 )
+
+// Serve panorama tiles with immutable cache headers.
+// Tiles live in the frontend public directory, so the path resolves from
+// apps/backend to apps/frontend/public.
+const frontendPublicPath = path.join(__dirname, '../frontend/public');
+app.use(
+  '/tiles',
+  express.static(path.join(frontendPublicPath, 'tiles'), immutableStaticOptions()),
+);
+app.use(
+  '/panoramas',
+  express.static(path.join(frontendPublicPath, 'panoramas'), immutableStaticOptions()),
+);
+
 app.use('/api/admins', AdminRoutes)
 app.use('/api/admin', AuthRoutes)
 app.use('/api/analytics', AnalyticsRoutes)
