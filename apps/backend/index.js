@@ -52,7 +52,20 @@ if (process.env.NODE_ENV !== 'test') {
 }
 
 const PORT = process.env.PORT || 3000
-const ALLOWED_ORIGINS = ['http://localhost:5173', 'http://localhost:5174']
+
+// Explicit CORS allowlist: local development plus the deployed frontend.
+// Extra origins (for example Vercel preview URLs) can be added through a
+// comma-separated CORS_ORIGINS environment variable.
+const DEFAULT_ALLOWED_ORIGINS = [
+  'http://localhost:5173',
+  'http://localhost:5174',
+  'https://ciit-virtual-campus-tour.vercel.app',
+]
+const configuredOrigins = (process.env.CORS_ORIGINS ?? '')
+  .split(',')
+  .map((origin) => origin.trim())
+  .filter(Boolean)
+const ALLOWED_ORIGINS = [...DEFAULT_ALLOWED_ORIGINS, ...configuredOrigins]
 
 // const cors = require("cors"); // creates an instance of the cors package.
 const app = express()

@@ -1,5 +1,5 @@
 import request from 'supertest'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const adminUser = {
   id: 'admin-1',
@@ -37,8 +37,41 @@ describe('Admin auth routes', () => {
     authState.getSessionUser = async () => null
   })
 
+  afterEach(() => {
+    vi.unstubAllEnvs()
+  })
+
+  it('allows the deployed Vercel frontend origin through CORS', async () => {
+    const response = await request(app)
+      .options('/api/admin/login')
+      .set('Origin', 'https://ciit-virtual-campus-tour.vercel.app')
+      .set('Access-Control-Request-Method', 'POST')
+
+    expect(response.headers['access-control-allow-origin']).toBe(
+      'https://ciit-virtual-campus-tour.vercel.app',
+    )
+  })
+
+  it('sets a cross-site refresh cookie in production', async () => {
+    authState.login = async () => ({
+      accessToken: 'mock-access-token',
+      refreshToken: 'mock-refresh-token',
+      user: adminUser,
+    })
+    vi.stubEnv('NODE_ENV', 'production')
+
+    const response = await request(app)
+      .post('/api/admin/login')
+      .send({ username: 'admin', password: 'secret123' })
+      .expect(200)
+
+    const cookie = response.headers['set-cookie'][0]
+    expect(cookie).toContain('SameSite=None')
+    expect(cookie).toContain('Secure')
+  })
+
   it('logs in an administrator and sets a secure cookie', async () => {
-    authState.login = async ({ username, password }) => {
+    authState.login = async (username, password) => {
       if (username !== 'admin' || password !== 'secret123') {
         throw new Error('Invalid credentials')
       }
