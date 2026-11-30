@@ -1,6 +1,12 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { getSortedLocations } from '../../lib/catalog'
 import { getEffectiveGallery } from '../../lib/adminContent'
+import {
+  deleteGallery as deleteGalleryFromServer,
+  fetchGalleries,
+  saveGallery as saveGalleryToServer,
+} from '../../api/gallery'
+import { getPhotoLabel, readGalleryPhoto } from '../../lib/galleryImages'
 
 const EMPTY_FORM = { src: '', alt: '', caption: '' }
 const SMALL_BUTTON =
@@ -8,6 +14,10 @@ const SMALL_BUTTON =
 
 function normalizeGallery(gallery) {
   return gallery.map((image, index) => ({ ...image, order: index }))
+}
+
+function getSourceLabel(src) {
+  return src.startsWith('data:') ? 'Uploaded photo' : src
 }
 
 function GalleryImageCard({ image, index, total, onEdit, onDelete, onMove }) {
@@ -25,7 +35,7 @@ function GalleryImageCard({ image, index, total, onEdit, onDelete, onMove }) {
       />
       <div className="min-w-0 flex-1">
         <p className="truncate font-medium text-slate-100">{image.caption || image.alt}</p>
-        <p className="truncate text-xs text-slate-400">{image.src}</p>
+        <p className="truncate text-xs text-slate-400">{getSourceLabel(image.src)}</p>
         <p className="mt-1 text-xs text-slate-500">Position {index + 1} of {total}</p>
       </div>
       <div className="flex flex-wrap gap-2">
@@ -50,7 +60,7 @@ function GalleryImageCard({ image, index, total, onEdit, onDelete, onMove }) {
   )
 }
 
-function GalleryImageForm({ form, editing, onChange, onSubmit, onCancel }) {
+function GalleryImageForm({ form, editing, onChange, onFileChange, onSubmit, onCancel }) {
   function handleChange(event) {
     const { name, value } = event.target
     onChange(name, value)
@@ -60,6 +70,18 @@ function GalleryImageForm({ form, editing, onChange, onSubmit, onCancel }) {
     <form onSubmit={onSubmit} className="rounded-xl border border-slate-700 bg-slate-950/60 p-4">
       <h4 className="font-semibold text-white">{editing ? 'Edit image' : 'Add image'}</h4>
       <div className="mt-3 grid gap-3 sm:grid-cols-2">
+        <label className="block text-sm text-slate-200 sm:col-span-2">
+          Upload photo
+          <input
+            type="file"
+            accept="image/*"
+            onChange={onFileChange}
+            className="mt-1 w-full cursor-pointer rounded-lg border border-slate-600 bg-slate-950 px-3 py-2 text-sm text-slate-300 file:mr-3 file:rounded-md file:border-0 file:bg-cyan-500 file:px-3 file:py-1 file:text-sm file:font-semibold file:text-slate-950"
+          />
+          <span className="mt-1 block text-xs text-slate-400">
+            Choose a photo from your device, then submit the form to add it.
+          </span>
+        </label>
         <label className="block text-sm text-slate-200 sm:col-span-2">
           Image URL or path
           <input
@@ -118,6 +140,60 @@ export default function GalleryManagerPanel({ catalog, content, commit }) {
   const [form, setForm] = useState(EMPTY_FORM)
   const [editingIndex, setEditingIndex] = useState(-1)
   const [feedback, setFeedback] = useState('')
+  const loadedRemote = useRef(false)
+
+  useEffect(() => {
+    if (loadedRemote.current) {
+      return undefined
+    }
+
+    loadedRemote.current = true
+    let cancelled = false
+
+    async function loadRemoteGalleries() {
+      try {
+        const galleries = await fetchGalleries()
+
+        if (cancelled || galleries.length === 0) {
+          return
+        }
+
+        const nextGallery = { ...content.gallery }
+        let hasChanges = false
+
+        for (const gallery of galleries) {
+          if (!Array.isArray(gallery.images) || gallery.images.length === 0) {
+            continue
+          }
+
+          const normalized = normalizeGallery(gallery.images)
+          nextGallery[gallery.locationId] = normalized
+
+          if (JSON.stringify(content.gallery[gallery.locationId]) !== JSON.stringify(normalized)) {
+            hasChanges = true
+          }
+        }
+
+        if (!hasChanges) {
+          return
+        }
+
+        commit(
+          { ...content, gallery: nextGallery },
+          'Loaded saved galleries',
+          'Synced gallery images from the server',
+        )
+      } catch {
+        // The local gallery stays available when the backend is offline.
+      }
+    }
+
+    loadRemoteGalleries()
+
+    return () => {
+      cancelled = true
+    }
+  }, [content, commit])
 
   const location = locations.find((item) => item.id === selectedId) ?? locations[0]
 
@@ -138,12 +214,52 @@ export default function GalleryManagerPanel({ catalog, content, commit }) {
     setFeedback('')
   }
 
+  async function syncGallery(images) {
+    try {
+      await saveGalleryToServer(location.id, images)
+    } catch {
+      setFeedback('Saved in this browser. The server could not be reached.')
+    }
+  }
+
   function saveGallery(nextGallery, action, detail) {
+    const normalized = normalizeGallery(nextGallery)
     const nextContent = {
       ...content,
-      gallery: { ...content.gallery, [location.id]: normalizeGallery(nextGallery) },
+      gallery: { ...content.gallery, [location.id]: normalized },
     }
-    commit(nextContent, action, detail)
+
+    try {
+      commit(nextContent, action, detail)
+    } catch {
+      setFeedback('This gallery is too large to save in the browser. Try a smaller photo.')
+      return
+    }
+
+    syncGallery(normalized)
+  }
+
+  async function handleFileChange(event) {
+    const file = event.target.files?.[0]
+    event.target.value = ''
+
+    if (!file) {
+      return
+    }
+
+    try {
+      const photo = await readGalleryPhoto(file)
+      const label = getPhotoLabel(file.name)
+
+      setForm((current) => ({
+        src: photo,
+        alt: current.alt || label,
+        caption: current.caption || label,
+      }))
+      setFeedback('Photo ready. Submit the form to add it to the gallery.')
+    } catch {
+      setFeedback('The selected photo could not be read.')
+    }
   }
 
   function handleSubmit(event) {
@@ -211,6 +327,10 @@ export default function GalleryManagerPanel({ catalog, content, commit }) {
     commit({ ...content, gallery: nextGallery }, 'Restored default gallery', location.name)
     resetForm()
     setFeedback('Default gallery restored.')
+
+    deleteGalleryFromServer(location.id).catch(() => {
+      setFeedback('Default gallery restored in this browser. The server could not be reached.')
+    })
   }
 
   return (
@@ -221,7 +341,8 @@ export default function GalleryManagerPanel({ catalog, content, commit }) {
         </p>
         <h2 className="mt-3 text-2xl font-bold text-white">Location galleries</h2>
         <p className="mt-2 max-w-2xl text-sm text-slate-300">
-          Changes are saved for this browser and applied to the public tour immediately.
+          Upload photos or add image paths. Changes are saved to the server and applied to the
+          public tour immediately.
         </p>
         <label className="mt-4 block text-sm font-medium text-slate-200">
           Location
@@ -243,6 +364,7 @@ export default function GalleryManagerPanel({ catalog, content, commit }) {
         form={form}
         editing={editingIndex >= 0}
         onChange={(name, value) => setForm((current) => ({ ...current, [name]: value }))}
+        onFileChange={handleFileChange}
         onSubmit={handleSubmit}
         onCancel={resetForm}
       />
