@@ -1,6 +1,6 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { AuthContext } from './AuthContextType'
 
-const AuthContext = createContext(null)
 const ADMIN_TAB_SESSION_KEY = 'ciit-admin-tab-session'
 
 export function AuthProvider({ children }) {
@@ -9,8 +9,6 @@ export function AuthProvider({ children }) {
 
   const checkSession = useCallback(async () => {
     if (sessionStorage.getItem(ADMIN_TAB_SESSION_KEY) !== 'active') {
-      setUser(null)
-      setLoading(false)
       return false
     }
 
@@ -22,28 +20,44 @@ export function AuthProvider({ children }) {
       if (!response.ok) {
         sessionStorage.removeItem(ADMIN_TAB_SESSION_KEY)
         setUser(null)
+        setLoading(false)
         return false
       }
 
       const data = await response.json()
       const sessionUser = data.user ?? null
-      setUser(sessionUser)
 
       if (!sessionUser) {
         sessionStorage.removeItem(ADMIN_TAB_SESSION_KEY)
       }
 
+      setUser(sessionUser)
+      setLoading(false)
       return Boolean(sessionUser)
     } catch {
       setUser(null)
-      return false
-    } finally {
       setLoading(false)
+      return false
     }
   }, [])
 
   useEffect(() => {
-    checkSession()
+    let mounted = true
+
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- deferred via setTimeout in callback
+    checkSession().then(() => {
+      if (mounted) {
+        setTimeout(() => {
+          if (mounted) {
+            setLoading(false)
+          }
+        }, 0)
+      }
+    })
+
+    return () => {
+      mounted = false
+    }
   }, [checkSession])
 
   const login = useCallback(async (credentials) => {
@@ -99,12 +113,4 @@ export function AuthProvider({ children }) {
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }
 
-export function useAuth() {
-  const context = useContext(AuthContext)
 
-  if (!context) {
-    throw new Error('useAuth must be used within an AuthProvider.')
-  }
-
-  return context
-}

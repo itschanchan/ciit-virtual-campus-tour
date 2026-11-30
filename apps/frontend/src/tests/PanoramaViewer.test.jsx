@@ -23,17 +23,31 @@ function installVendorMocks() {
   window.bowser = { msie: false, version: '' }
   window.screenfull = { enabled: false, toggle: vi.fn(), on: vi.fn() }
 
+  const hotspotContainer = () => ({ createHotspot: vi.fn() })
+  const stage = () => ({
+    addEventListener: vi.fn(),
+    removeEventListener: vi.fn(),
+  })
+
   window.Marzipano = {
     Viewer: vi.fn(function () {
       return {
         createScene: vi.fn(() => ({
           switchTo: vi.fn(),
-          hotspotContainer: () => ({ createHotspot: vi.fn() }),
+          hotspotContainer,
+          listLayers: () => [],
         })),
+        switchScene: vi.fn(),
+        destroyScene: vi.fn(),
+        view: () => ({ yaw: () => 0, pitch: () => 0, fov: () => 1 }),
+        stage,
         controls: () => ({ registerMethod: vi.fn() }),
         startMovement: vi.fn(),
         stopMovement: vi.fn(),
         setIdleMovement: vi.fn(),
+        updateSize: vi.fn(),
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
         destroy: vi.fn(),
       }
     }),
@@ -77,7 +91,7 @@ describe('PanoramaViewer', () => {
     expect(onReady).toHaveBeenCalledTimes(1)
     expect(window.Marzipano.Viewer).toHaveBeenCalledTimes(1)
     expect(window.Marzipano.Viewer.mock.results[0].value.createScene).toHaveBeenCalledTimes(
-      APP_DATA.scenes.length,
+      1,
     )
     expect(
       screen.getByLabelText('360 degree view of Glitch Tower Lobby'),

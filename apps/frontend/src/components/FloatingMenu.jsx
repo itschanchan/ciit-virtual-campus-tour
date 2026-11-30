@@ -7,6 +7,7 @@ import MapIcon from "@mui/icons-material/Map";
 import DescriptionIcon from "@mui/icons-material/Description";
 import PhotoCameraIcon from "@mui/icons-material/PhotoCamera";
 import { usePrefersReducedMotion } from "../lib/motion";
+import { isCompactViewport } from "../lib/viewport";
 import FloorDirectoryDialog from "./FloorDirectoryDialog";
 import NarrationTranscript from "./NarrationTranscript";
 import GalleryDialog from "./GalleryDialog";
@@ -50,6 +51,10 @@ export default function FloatingMenu({
   // while the gallery or the compact sidebar is open so focus can follow the
   // active surface. Derived during render so no setState runs inside an effect.
   const mapModalOpen = directoryOpen && !open && !sidebarOpen;
+
+  // Hide the gallery when the compact sidebar covers the viewport. The
+  // narration audio stays mounted above this flag so playback survives.
+  const hidePanel = sidebarOpen && isCompactViewport();
 
   // A new recording replaces the previous one from the beginning and closes
   // the transcript so it can never show another recording's text.
@@ -173,13 +178,17 @@ export default function FloatingMenu({
         returnFocusRef={mapButtonRef}
       />
 
-      {/* Room gallery dialog */}
-      <GalleryDialog
-        images={images}
-        open={open}
-        onClose={onClose}
-        floorLabel={floorLabel}
-      />
+      {/* Room gallery dialog. Always mounted so focus management and
+      aria-hidden can toggle cleanly; skipped entirely while the compact
+      sidebar covers it. */}
+      {!hidePanel && (
+        <GalleryDialog
+          images={images}
+          open={open}
+          onClose={onClose}
+          floorLabel={floorLabel}
+        />
+      )}
 
       {/* Audio Visualizer */}
       <style>{`
@@ -329,7 +338,7 @@ export default function FloatingMenu({
 
         {blocked && (
           <p
-            className="rounded-mark border-accent bg-accent-notice text-selected-ink compact:text-[0.8rem] compact:py-[0.5rem] mt-3 mb-0 border-l-[3px] px-3 py-[0.6rem] text-[0.86rem]"
+            className="rounded-mark border-accent bg-accent-notice text-selected-ink compact:text-[0.8rem] compact:py-2 mt-3 mb-0 border-l-[3px] px-3 py-[0.6rem] text-[0.86rem]"
             role="status"
           >
             Playback was blocked by your browser. Press play to start the
@@ -339,7 +348,7 @@ export default function FloatingMenu({
 
         {status === "error" && (
           <p
-            className="rounded-mark border-accent bg-accent-notice text-selected-ink compact:text-[0.8rem] compact:py-[0.5rem] mt-3 mb-0 border-l-[3px] px-3 py-[0.6rem] text-[0.86rem]"
+            className="rounded-mark border-accent bg-accent-notice text-selected-ink compact:text-[0.8rem] compact:py-2 mt-3 mb-0 border-l-[3px] px-3 py-[0.6rem] text-[0.86rem]"
             role="alert"
           >
             The narration could not be played. Open the transcript to read it

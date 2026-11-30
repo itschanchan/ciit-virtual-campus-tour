@@ -92,13 +92,11 @@ export default function GalleryDialog({
     setCurrentIndex((index) => (index + 1) % imageCount);
   }
 
-  if (!open) {
-    return null;
-  }
-
   return (
     <div
-      className="bg-canvas/78 backdrop-blur-gallery tiny:p-0 fixed inset-0 z-60 grid place-items-center p-5 transition-opacity duration-300 opacity-100"
+      className={`bg-canvas/78 backdrop-blur-gallery tiny:p-0 fixed inset-0 z-60 grid place-items-center p-5 transition-opacity duration-300 ${open ? "opacity-100" : "pointer-events-none opacity-0"}`}
+      inert={!open}
+      aria-hidden={!open}
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) {
           onClose();
@@ -107,7 +105,7 @@ export default function GalleryDialog({
     >
       <section
         id="room-gallery"
-        className="rounded-gallery-panel bg-surface shadow-gallery tiny:min-h-dvh tiny:w-full tiny:max-h-dvh tiny:rounded-none tiny:p-3 max-h-[min(90dvh,52rem)] w-[min(68rem,100%)] transition-all duration-300 ease-out sm:p-5 translate-y-0 scale-100 opacity-100"
+        className={`rounded-gallery-panel bg-surface shadow-gallery tiny:min-h-dvh tiny:w-full tiny:max-h-dvh tiny:rounded-none tiny:p-3 max-h-[min(90dvh,52rem)] w-[min(68rem,100%)] transition-all duration-300 ease-out sm:p-5 ${open ? "translate-y-0 scale-100 opacity-100" : "translate-y-4 scale-95 opacity-0"}`}
         role="dialog"
         aria-modal="true"
         aria-labelledby="room-gallery-title"

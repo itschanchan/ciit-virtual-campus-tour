@@ -20,8 +20,13 @@ function cloneCatalog() {
 }
 
 function Harness() {
-  const { narrationStatus } = useTour()
-  return <p>narration:{narrationStatus}</p>
+  const { narrationStatus, contentStatus } = useTour()
+  return (
+    <>
+      <p>narration:{narrationStatus}</p>
+      <p data-testid="content-status">content:{contentStatus}</p>
+    </>
+  )
 }
 
 describe("Panorama autoplay", () => {
@@ -37,6 +42,11 @@ describe("Panorama autoplay", () => {
         <Harness />
         <Panorama />
       </TourProvider>,
+    )
+
+    // Wait for content to load first
+    await waitFor(() =>
+      expect(screen.getByTestId("content-status")).toHaveTextContent("content:ready"),
     )
 
     await waitFor(() =>
@@ -60,6 +70,11 @@ describe("Panorama autoplay", () => {
         <Harness />
         <Panorama />
       </TourProvider>,
+    )
+
+    // Wait for content to load first
+    await waitFor(() =>
+      expect(screen.getByTestId("content-status")).toHaveTextContent("content:ready"),
     )
 
     await waitFor(() =>

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useAuth } from '../context/AuthContext'
+import { useAuth } from '../hooks/useAuth'
 import AdminLayout from '../components/AdminLayout'
 import OverviewPanel from '../components/admin/OverviewPanel'
 import AnalyticsPanel from '../components/admin/AnalyticsPanel'

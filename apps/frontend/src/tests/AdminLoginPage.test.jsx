@@ -1,7 +1,8 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import AdminLoginPage from '../pages/AdminLoginPage'
-import { AuthProvider, useAuth } from '../context/AuthContext'
+import { AuthProvider } from '../context/AuthContext'
+import { useAuth } from '../hooks/useAuth'
 
 beforeEach(() => {
   sessionStorage.clear()

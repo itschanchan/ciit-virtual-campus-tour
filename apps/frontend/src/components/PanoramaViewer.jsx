@@ -1,22 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { APP_DATA } from "../lib/data";
 import { getFloorForLocation, getSceneIdForFloor } from "../lib/floorSceneMap";
+import { SCENE_CATALOG } from "../lib/catalogAdapter";
+import { usePanoramaViewer } from "../hooks/usePanoramaViewer";
 
 const MISSING_PANORAMA_MESSAGE = "No panorama available yet.";
-
-// Switch to a scene by ID by dispatching a click on the corresponding
-// scene list element (Marzipano.jsx handles the actual scene switch).
-// The event must be cancelable so React's preventDefault() stops jsdom and
-// browsers from following the sanitized `javascript:` href.
-function switchToSceneId(sceneId) {
-  if (!sceneId) return;
-  const el = document.querySelector(`#sceneList .scene[data-id="${sceneId}"]`);
-  if (el) {
-    el.dispatchEvent(
-      new MouseEvent("click", { bubbles: true, cancelable: true }),
-    );
-  }
-}
 
 // View control buttons: id, icon file, margin class, accessible label.
 // The margin must be a complete literal class name so Tailwind can scan and
@@ -50,9 +38,7 @@ const VIEW_CONTROLS = [
   ],
 ];
 
-// Keyboard keys mapped to view control element ids. Marzipano's press
-// control only listens for mouse/touch events, so keyboard support presses
-// the same control elements by dispatching mousedown/mouseup (SC-005).
+// Keyboard keys mapped to view control element ids.
 const KEY_CONTROL_MAP = {
   ArrowUp: "viewUp",
   ArrowDown: "viewDown",
@@ -80,20 +66,48 @@ export default function PanoramaViewer({
   onSceneChange,
 }) {
   const containerRef = useRef(null);
+  const panoRef = useRef(null); // Ref for the pano div - passed to hook
   const onReadyRef = useRef(onReady);
   const onErrorRef = useRef(onError);
-  const viewerStartedRef = useRef(false);
-  const initialSceneIdRef = useRef(
-    getSceneIdForFloor(getFloorForLocation(location)) ?? getSceneIdForFloor("LG"),
-  );
 
   // spec-004 (FR-001/FR-002): the viewer owns the missing-panorama empty
   // state. No location, no panorama, or no scene data means the alert shows
   // and the Marzipano viewer is never initialized for that content.
   const missingPanorama = !location?.panorama || APP_DATA.scenes.length === 0;
 
-  const [viewerStatus, setViewerStatus] = useState("loading");
-  const [currentSceneId, setCurrentSceneId] = useState(null);
+  const initialSceneId = getSceneIdForFloor(getFloorForLocation(location)) ?? getSceneIdForFloor("LG");
+
+  const [sceneListOpen] = useState(false);
+
+  // Initialize the panorama viewer hook - it manages its own viewerStatus and currentSceneId
+  const { viewerStatus, currentSceneId, switchScene } = usePanoramaViewer({
+    containerRef: panoRef,
+    initialSceneId,
+    catalog: SCENE_CATALOG,
+    enabled: !missingPanorama,
+    onReady: (sceneId) => {
+      onReadyRef.current?.(sceneId);
+    },
+    onError: (err) => {
+      onErrorRef.current?.(err?.message ?? MISSING_PANORAMA_MESSAGE);
+    },
+  });
+
+  // The empty state is derived, not stored: `missingPanorama` flips the
+  // display straight to the alert and back when a valid panorama returns.
+  const status = missingPanorama ? "error" : viewerStatus;
+
+  useEffect(() => {
+    onReadyRef.current = onReady;
+    onErrorRef.current = onError;
+  }, [onReady, onError]);
+
+  // Handle missing panorama state - show error status immediately
+  useEffect(() => {
+    if (missingPanorama) {
+      onErrorRef.current?.(MISSING_PANORAMA_MESSAGE);
+    }
+  }, [missingPanorama]);
 
   // Sync the sidebar when the displayed panorama scene changes
   // (Rule 1: Button Sync - sidebar buttons sync with the current panorama).
@@ -110,93 +124,20 @@ export default function PanoramaViewer({
     onSceneChange(currentSceneId);
   }, [currentSceneId, onSceneChange]);
 
-  const [sceneListOpen] = useState(false);
-
-  // The empty state is derived, not stored: `missingPanorama` flips the
-  // display straight to the alert and back when a valid panorama returns.
-  const status = missingPanorama ? "error" : viewerStatus;
-
-  useEffect(() => {
-    onReadyRef.current = onReady;
-    onErrorRef.current = onError;
-  }, [onReady, onError]);
-
-  useEffect(() => {
-    // Missing-panorama empty state: notify the parent and never initialize
-    // the viewer for this content.
-    if (missingPanorama) {
-      onErrorRef.current?.(MISSING_PANORAMA_MESSAGE);
-      return;
-    }
-
-    // Already initialized: nothing to do, the derived empty state above
-    // simply stops covering the viewer again.
-    if (viewerStartedRef.current) {
-      return;
-    }
-
-    viewerStartedRef.current = true;
-
-    // Render DOM skeleton first (done above), then dynamically import
-    // Marzipano.jsx after mount so its IIFE queries rendered elements.
-    Promise.resolve()
-      .then(() => import("../components/Marzipano"))
-      .then(() => {
-        // Marzipano.jsx initializes on import via window globals.
-        // Start on the restored floor's first scene, or the LG first scene.
-        const initialSceneId = initialSceneIdRef.current;
-        setCurrentSceneId(initialSceneId);
-
-        // Give the DOM a frame to render, then trigger initial scene switch.
-        setTimeout(() => {
-          switchToSceneId(initialSceneId);
-          setViewerStatus("ready");
-          onReadyRef.current?.();
-        }, 0);
-      })
-      .catch((err) => {
-        console.error("Marzipano viewer failed to load:", err);
-      });
-    // Intentionally NOT keyed on `location`: the Sidebar dispatches floor
-    // scene switches itself, and re-running this init on every location
-    // change would revert the viewer to the LG scene (FR-002/FR-013).
-    // Only the empty-state flip (spec-004) re-runs this effect.
-  }, [missingPanorama]);
-
   // Expose scene switching for Sidebar integration via window.
   useEffect(() => {
     window.__panoramaViewer = {
-      switchToSceneId,
+      switchToSceneId: (sceneId) => {
+        if (sceneId) {
+          switchScene(sceneId);
+        }
+      },
       getCurrentSceneId: () => currentSceneId,
     };
     return () => {
       window.__panoramaViewer = undefined;
     };
-  }, [currentSceneId]);
-
-  // Track scene changes triggered by Marzipano link hotspots (DOM mutations
-  // on the scene list `.scene.current` class) so React stays in sync.
-  useEffect(() => {
-    const sceneList = document.getElementById("sceneList");
-    if (!sceneList) return;
-
-    const observer = new MutationObserver(() => {
-      const current = sceneList.querySelector(".scene.current");
-      if (current) {
-        const id = current.getAttribute("data-id");
-        if (id && id !== currentSceneId) {
-          setCurrentSceneId(id);
-        }
-      }
-    });
-
-    observer.observe(sceneList, {
-      attributes: true,
-      childList: true,
-      subtree: true,
-    });
-    return () => observer.disconnect();
-  }, [currentSceneId]);
+  }, [currentSceneId, switchScene]);
 
   const locationLabel = location?.name ?? "Campus location";
 
@@ -217,6 +158,12 @@ export default function PanoramaViewer({
     "compact:w-[14rem] narrow:w-[16rem]",
     sceneListOpen ? "translate-x-0" : "-translate-x-full",
   ].join(" ");
+
+  // Scene click handler - uses the hook's switchScene
+  const handleSceneClick = (e, sceneId) => {
+    e.preventDefault();
+    switchScene(sceneId);
+  };
 
   return (
     <section
@@ -239,7 +186,7 @@ export default function PanoramaViewer({
       }}
     >
       {/* Panorama render target */}
-      <div id="pano" className="absolute inset-0" />
+      <div id="pano" ref={panoRef} className="absolute inset-0" />
 
       {/* Scene list */}
       <div id="sceneList" className={sceneListClasses}>
@@ -250,15 +197,14 @@ export default function PanoramaViewer({
               href="javascript:void(0)"
               className={[
                 "scene block h-7.5 w-full",
-                scene.id === currentSceneId ? "bg-[rgba(103,115,131,0.8)]" : "",
+                scene.id === currentSceneId
+                  ? "current bg-[rgba(103,115,131,0.8)]"
+                  : "",
               ]
                 .join(" ")
                 .trim()}
               data-id={scene.id}
-              onClick={(e) => {
-                e.preventDefault();
-                setCurrentSceneId(scene.id);
-              }}
+              onClick={(e) => handleSceneClick(e, scene.id)}
             >
               <li className="text compact:text-sm narrow:text-xs h-full w-full overflow-hidden px-3 leading-10 text-ellipsis whitespace-nowrap">
                 {scene.name}
@@ -268,7 +214,7 @@ export default function PanoramaViewer({
         </div>
       </div>
 
-      {/* Hamburger scene list toggle: hidden but kept in DOM so frozen Marzipano.jsx can query it */}
+      {/* Hamburger scene list toggle */}
       <a
         href="javascript:void(0)"
         id="sceneListToggle"
@@ -277,7 +223,7 @@ export default function PanoramaViewer({
         <span className="compact:text-lg narrow:text-base text-xl">☰</span>
       </a>
 
-      {/* Fullscreen toggle: hidden but kept in DOM so frozen Marzipano.jsx can query it */}
+      {/* Fullscreen toggle */}
       <a
         href="javascript:void(0)"
         id="fullscreenToggle"
@@ -295,7 +241,7 @@ export default function PanoramaViewer({
         />
       </a>
 
-      {/* Title bar: hidden but kept in DOM so frozen Marzipano.jsx can query #titleBar .sceneName */}
+      {/* Title bar */}
       <div
         id="titleBar"
         className="compact:left-6 compact:right-6 narrow:left-4 narrow:right-4 border-line absolute top-0 right-10 left-10 z-10 hidden h-10 border-b bg-[rgba(58,68,84,0.8)]"
@@ -308,7 +254,7 @@ export default function PanoramaViewer({
         </h1>
       </div>
 
-      {/* Autorotate toggle: hidden but kept in DOM so frozen Marzipano.jsx can query it */}
+      {/* Autorotate toggle */}
       <a
         href="javascript:void(0)"
         id="autorotateToggle"

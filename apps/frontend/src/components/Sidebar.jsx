@@ -6,12 +6,17 @@ import { FLOOR_SEQUENCE, FLOOR_SCENE_MAP } from "../lib/floorSceneMap";
 import { isCompactViewport } from "../lib/viewport";
 import CloseIcon from "@mui/icons-material/Close";
 import InfoIcon from "@mui/icons-material/Info";
+import LanguageIcon from "@mui/icons-material/Language";
 import ReplyIcon from "@mui/icons-material/Reply";
 import AboutDialog from "./AboutDialog";
 import ShareDialog from "./ShareDialog";
 
 const LOCKED_FLOORS = new Set(["1F", "2F", "3F", "10F", "11F"]);
 const POPOVER_HIDE_DELAY_MS = 1500;
+// Re-triggering the popover for the SAME floor while it is still visible
+// keeps it up for a full delay plus a short grace period, so the message
+// never cuts off mid-read. Different floors reset to the base delay.
+const POPOVER_RESTART_GRACE_MS = 250;
 const ACKNOWLEDGEMENT_MS = 320;
 
 const PAIRED_FLOORS = [["5F", "5M"]];
@@ -302,6 +307,7 @@ export default function Sidebar({
   const acknowledgementTimerRef = useRef(null);
   const acknowledgedElementRef = useRef(null);
   const noticeOpenRef = useRef(false);
+  const lastPopoverFloorRef = useRef(null);
   const floorItems = buildFloorItems(locations);
 
   // Closing the sidebar must cancel the notice so it cannot reappear on reopen.
@@ -411,10 +417,18 @@ export default function Sidebar({
     setNotice(nextNotice);
     setNoticeOpen(true);
 
+    const wasOpen = noticeOpenRef.current;
+    const sameFloor = wasOpen && lastPopoverFloorRef.current === floor;
+    const hideDelay = sameFloor
+      ? POPOVER_HIDE_DELAY_MS + POPOVER_RESTART_GRACE_MS
+      : POPOVER_HIDE_DELAY_MS;
+
+    lastPopoverFloorRef.current = floor;
+
     popoverTimerRef.current = window.setTimeout(() => {
       popoverTimerRef.current = null;
       setNoticeOpen(false);
-    }, POPOVER_HIDE_DELAY_MS);
+    }, hideDelay);
   }
 
   function handleCloseNotice() {
@@ -451,7 +465,7 @@ export default function Sidebar({
           {open && (
             <button
               type="button"
-              className="text-ink hover:border-accent hover:text-accent narrow:inline-flex absolute top-4 left-4 z-50 hidden size-10 items-center justify-center transition-colors narrow:bg-transparent"
+              className="text-ink hover:border-accent hover:text-accent narrow:inline-flex narrow:bg-transparent absolute top-4 left-4 z-50 hidden size-10 items-center justify-center transition-colors"
               aria-label="Close location menu"
               aria-controls="location-sidebar"
               onClick={onClose}
@@ -466,7 +480,7 @@ export default function Sidebar({
           >
             <SidebarLogo logoUrl={logoUrl} />
 
-            <div className="mb-5 compact:mb-4">
+            <div className="compact:mb-4 mb-5">
               <p className="text-accent compact:text-sm narrow:text-xs mb-1.5 text-xs font-extrabold tracking-[0.16em] uppercase">
                 Explore
               </p>
