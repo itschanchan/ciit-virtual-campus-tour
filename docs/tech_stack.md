@@ -16,6 +16,7 @@ This document is used for establishing the tech stack, foundational tools, core 
 | Language | JavaScript (ESModule) | The main core language for frontend and backend.              |
 | Testing  | Vitest                | For units and integration testing.                            |
 | Frontend | Tailwind CSS          | Utility-first styling for the tour interface.               |
+| Frontend | MUI (Material UI)     | Accessible React components for future interface surfaces.  |
 
 ## Dependencies
 
@@ -23,21 +24,30 @@ These are the core dependencies needed in the CIIT Virtual Campus Tour web-appli
 
 | Layer    | Dependency    | Approval | Description                                                           |
 | :------- | :------------ | :------- | :-------------------------------------------------------------------- |
-| Backend  | cookie-parser | Deferred | For managing web cookies. Install when authentication work begins.    |
+| Backend  | cookie-parser | Approved | For managing web cookies. Installed for session cookies.              |
 | Backend  | cors          | Approved | Cross-Origin Resource Sharing with an explicit origin allowlist.      |
 | Backend  | dotenv        | Approved | Manages API keys and other environment variables in `.env`.           |
 | Backend  | express       | Approved | Handles the server-side logic.                                        |
 | Backend  | jsonwebtoken  | Approved | Handles web token access for future authentication and authorization. |
 | Backend  | mongoose      | Approved | Stores and manages database schemas.                                  |
+| Frontend | @emotion/react       | Approved | Required style-engine peer for MUI components.                        |
+| Frontend | @emotion/styled      | Approved | Required styled-component peer for MUI components.                    |
+| Frontend | @mui/icons-material  | Approved | Material icon components used with MUI controls.                      |
+| Frontend | @mui/material        | Approved | Accessible React component library for future interface surfaces.     |
 | Frontend | marzipano     | Approved | Renders the 360-degree panorama viewer.                               |
+| Frontend | react-zoom-pan-pinch | Approved | Photo-style zoom and pan for the floor directory viewer.       |
 | Frontend | react         | Approved | ReactJS components.                                                   |
 | Frontend | react-dom     | Approved | The Document Object Model of React.                                   |
+| Frontend | @mui/material | Approved | Material UI components such as the sidebar popover.                   |
+| Frontend | @mui/icons-material | Approved | Material UI icons for sidebar controls.                          |
+| Frontend | @emotion/react | Approved | Styling engine required by Material UI.                              |
+| Frontend | @emotion/styled | Approved | Styled engine required by Material UI.                             |
 
 | Layer       | DevDependency               | Approval | Description                                                         |
 | :---------- | :-------------------------- | :------- | :------------------------------------------------------------------ |
 | Backend     | nodemon                     | Deferred | NodeJS development reloader. `node --watch` is used until approved. |
-| Backend     | supertest                   | Deferred | For testing HTTP APIs and application endpoints.                    |
-| Backend     | vitest                      | Deferred | For unit and integration testing.                                   |
+| Backend     | supertest                   | Approved | For testing HTTP APIs and application endpoints.                    |
+| Backend     | vitest                      | Approved | For unit and integration testing.                                   |
 | Frontend    | @testing-library/react      | Deferred | Component behavior tests.                                           |
 | Frontend    | @testing-library/jest-dom   | Deferred | Accessible DOM assertions.                                          |
 | Frontend    | @testing-library/user-event | Deferred | Keyboard and pointer interaction tests.                             |
@@ -116,8 +126,10 @@ root/
 
 - The frontend owns the static tour catalog and all media so the tour remains usable without the backend.
 - Tailwind CSS is the primary frontend styling approach. Design tokens live in `apps/frontend/src/index.css`, and contributor conventions live in `docs/styling.md`.
-- The backend exposes `GET /api/health`, validates environment configuration, and connects to MongoDB through Mongoose.
-- CORS uses an explicit origin allowlist from `CORS_ORIGIN`.
+- MUI (Material UI) is an approved additive component library. Existing tour components remain on Tailwind, MUI `CssBaseline` is not mounted globally, and Tailwind Preflight stays disabled. New MUI surfaces belong in `apps/frontend/src/components/` and follow the coexistence rules in `specs/003-add-mui-dependencies/contracts/ui-contract.md`.
+- The backend exposes `GET /api/health` from a single module-scope app in `apps/backend/index.js`. `PORT` uses `process.env.PORT || 3000`, startup is gated by `NODE_ENV !== "test"`, and the Mongoose connection is awaited before `app.listen()`. `PORT` and `NODE_ENV` are not separately validated.
+- `JWT_SECRET` is required by the admin auth service and has no hardcoded fallback.
+- CORS uses an explicit hardcoded origin allowlist in `apps/backend/index.js`; no `CORS_ORIGIN` variable is read.
 - Run `npm install`, `npm run setup`, and copy `apps/backend/.env.example` to `apps/backend/.env` before development.
 - Use `npm run dev`, `npm run test`, `npm run lint`, `npm run build`, `npm run verify:content`, and `npm run verify:ignore` from the repository root.
-- Backend test tooling and `cookie-parser` remain deferred until the maintainer approves them.
+- Backend tests run with installed Vitest and Supertest. `cookie-parser` is installed and used for session cookies.

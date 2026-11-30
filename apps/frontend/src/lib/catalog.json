@@ -20,17 +20,320 @@
       },
       "gallery": [
         {
-          "src": "/panoramas/placeholder/equirect.svg",
-          "alt": "Development placeholder showing the CIIT Virtual Campus Tour title over a blue and violet horizon.",
-          "caption": "Placeholder panorama preview",
+          "src": "/panoramas/placeholder/gallery-1.svg",
+          "alt": "Placeholder image one for the Glitch Tower Lobby gallery.",
+          "caption": "Glitch Tower Lobby placeholder image 1 of 3",
           "order": 0
+        },
+        {
+          "src": "/panoramas/placeholder/gallery-2.svg",
+          "alt": "Placeholder image two for the Glitch Tower Lobby gallery.",
+          "caption": "Glitch Tower Lobby placeholder image 2 of 3",
+          "order": 1
+        },
+        {
+          "src": "/panoramas/placeholder/gallery-3.svg",
+          "alt": "Placeholder image three for the Glitch Tower Lobby gallery.",
+          "caption": "Glitch Tower Lobby placeholder image 3 of 3",
+          "order": 2
         }
-      ],
-      "narration": {
-        "audioSrc": "/panoramas/placeholder/narration.wav",
-        "transcript": "Welcome to the CIIT Virtual Campus Tour. This development placeholder will be replaced by the first Glitch Tower location. Use the location menu to explore, drag the panorama to look around, and open the gallery for still images.",
-        "durationSeconds": 2
-      }
+      ]
+    },
+    {
+      "id": "ug-ground",
+      "name": "Upperground Level",
+      "description": "Explore the upperground level of CIIT's Glitch Tower.",
+      "order": 1,
+      "panorama": {
+        "tileUrlTemplate": "/panoramas/placeholder/{z}/{f}/{y}/{x}.svg",
+        "previewUrl": "/panoramas/placeholder/equirect.svg",
+        "initialView": {
+          "yaw": 0,
+          "pitch": 0,
+          "fov": 1.2
+        },
+        "minFov": 0.5,
+        "maxFov": 2.4
+      },
+      "gallery": [
+        {
+          "src": "/panoramas/placeholder/gallery-1.svg",
+          "alt": "Placeholder image one for the Upperground Level gallery.",
+          "caption": "Upperground Level placeholder image 1 of 3",
+          "order": 0
+        },
+        {
+          "src": "/panoramas/placeholder/gallery-2.svg",
+          "alt": "Placeholder image two for the Upperground Level gallery.",
+          "caption": "Upperground Level placeholder image 2 of 3",
+          "order": 1
+        },
+        {
+          "src": "/panoramas/placeholder/gallery-3.svg",
+          "alt": "Placeholder image three for the Upperground Level gallery.",
+          "caption": "Upperground Level placeholder image 3 of 3",
+          "order": 2
+        }
+      ]
+    },
+    {
+      "id": "fourth-floor",
+      "name": "Fourth Floor",
+      "description": "Visit the fourth floor of Glitch Tower.",
+      "order": 5,
+      "panorama": {
+        "tileUrlTemplate": "/panoramas/placeholder/{z}/{f}/{y}/{x}.svg",
+        "previewUrl": "/panoramas/placeholder/equirect.svg",
+        "initialView": {
+          "yaw": 0,
+          "pitch": 0,
+          "fov": 1.2
+        },
+        "minFov": 0.5,
+        "maxFov": 2.4
+      },
+      "gallery": [
+        {
+          "src": "/panoramas/placeholder/gallery-1.svg",
+          "alt": "Placeholder image one for the Fourth Floor gallery.",
+          "caption": "Fourth Floor placeholder image 1 of 3",
+          "order": 0
+        },
+        {
+          "src": "/panoramas/placeholder/gallery-2.svg",
+          "alt": "Placeholder image two for the Fourth Floor gallery.",
+          "caption": "Fourth Floor placeholder image 2 of 3",
+          "order": 1
+        },
+        {
+          "src": "/panoramas/placeholder/gallery-3.svg",
+          "alt": "Placeholder image three for the Fourth Floor gallery.",
+          "caption": "Fourth Floor placeholder image 3 of 3",
+          "order": 2
+        }
+      ]
+    },
+    {
+      "id": "fifth-floor",
+      "name": "Fifth Floor",
+      "description": "Visit the fifth floor of Glitch Tower.",
+      "order": 6,
+      "panorama": {
+        "tileUrlTemplate": "/panoramas/placeholder/{z}/{f}/{y}/{x}.svg",
+        "previewUrl": "/panoramas/placeholder/equirect.svg",
+        "initialView": {
+          "yaw": 0,
+          "pitch": 0,
+          "fov": 1.2
+        },
+        "minFov": 0.5,
+        "maxFov": 2.4
+      },
+      "gallery": [
+        {
+          "src": "/panoramas/placeholder/gallery-1.svg",
+          "alt": "Placeholder image one for the Fifth Floor gallery.",
+          "caption": "Fifth Floor placeholder image 1 of 3",
+          "order": 0
+        },
+        {
+          "src": "/panoramas/placeholder/gallery-2.svg",
+          "alt": "Placeholder image two for the Fifth Floor gallery.",
+          "caption": "Fifth Floor placeholder image 2 of 3",
+          "order": 1
+        },
+        {
+          "src": "/panoramas/placeholder/gallery-3.svg",
+          "alt": "Placeholder image three for the Fifth Floor gallery.",
+          "caption": "Fifth Floor placeholder image 3 of 3",
+          "order": 2
+        }
+      ]
+    },
+    {
+      "id": "fifth-mezzanine",
+      "name": "Fifth Floor Mezzanine",
+      "description": "Visit the fifth floor mezzanine of Glitch Tower.",
+      "order": 7,
+      "panorama": {
+        "tileUrlTemplate": "/panoramas/placeholder/{z}/{f}/{y}/{x}.svg",
+        "previewUrl": "/panoramas/placeholder/equirect.svg",
+        "initialView": {
+          "yaw": 0,
+          "pitch": 0,
+          "fov": 1.2
+        },
+        "minFov": 0.5,
+        "maxFov": 2.4
+      },
+      "gallery": [
+        {
+          "src": "/panoramas/placeholder/gallery-1.svg",
+          "alt": "Placeholder image one for the Fifth Floor Mezzanine gallery.",
+          "caption": "Fifth Floor Mezzanine placeholder image 1 of 3",
+          "order": 0
+        },
+        {
+          "src": "/panoramas/placeholder/gallery-2.svg",
+          "alt": "Placeholder image two for the Fifth Floor Mezzanine gallery.",
+          "caption": "Fifth Floor Mezzanine placeholder image 2 of 3",
+          "order": 1
+        },
+        {
+          "src": "/panoramas/placeholder/gallery-3.svg",
+          "alt": "Placeholder image three for the Fifth Floor Mezzanine gallery.",
+          "caption": "Fifth Floor Mezzanine placeholder image 3 of 3",
+          "order": 2
+        }
+      ]
+    },
+    {
+      "id": "sixth-floor",
+      "name": "Sixth Floor",
+      "description": "Visit the sixth floor of Glitch Tower.",
+      "order": 8,
+      "panorama": {
+        "tileUrlTemplate": "/panoramas/placeholder/{z}/{f}/{y}/{x}.svg",
+        "previewUrl": "/panoramas/placeholder/equirect.svg",
+        "initialView": {
+          "yaw": 0,
+          "pitch": 0,
+          "fov": 1.2
+        },
+        "minFov": 0.5,
+        "maxFov": 2.4
+      },
+      "gallery": [
+        {
+          "src": "/panoramas/placeholder/gallery-1.svg",
+          "alt": "Placeholder image one for the Sixth Floor gallery.",
+          "caption": "Sixth Floor placeholder image 1 of 3",
+          "order": 0
+        },
+        {
+          "src": "/panoramas/placeholder/gallery-2.svg",
+          "alt": "Placeholder image two for the Sixth Floor gallery.",
+          "caption": "Sixth Floor placeholder image 2 of 3",
+          "order": 1
+        },
+        {
+          "src": "/panoramas/placeholder/gallery-3.svg",
+          "alt": "Placeholder image three for the Sixth Floor gallery.",
+          "caption": "Sixth Floor placeholder image 3 of 3",
+          "order": 2
+        }
+      ]
+    },
+    {
+      "id": "seventh-floor",
+      "name": "Seventh Floor",
+      "description": "Visit the seventh floor of Glitch Tower.",
+      "order": 9,
+      "panorama": {
+        "tileUrlTemplate": "/panoramas/placeholder/{z}/{f}/{y}/{x}.svg",
+        "previewUrl": "/panoramas/placeholder/equirect.svg",
+        "initialView": {
+          "yaw": 0,
+          "pitch": 0,
+          "fov": 1.2
+        },
+        "minFov": 0.5,
+        "maxFov": 2.4
+      },
+      "gallery": [
+        {
+          "src": "/panoramas/placeholder/gallery-1.svg",
+          "alt": "Placeholder image one for the Seventh Floor gallery.",
+          "caption": "Seventh Floor placeholder image 1 of 3",
+          "order": 0
+        },
+        {
+          "src": "/panoramas/placeholder/gallery-2.svg",
+          "alt": "Placeholder image two for the Seventh Floor gallery.",
+          "caption": "Seventh Floor placeholder image 2 of 3",
+          "order": 1
+        },
+        {
+          "src": "/panoramas/placeholder/gallery-3.svg",
+          "alt": "Placeholder image three for the Seventh Floor gallery.",
+          "caption": "Seventh Floor placeholder image 3 of 3",
+          "order": 2
+        }
+      ]
+    },
+    {
+      "id": "eighth-floor",
+      "name": "Eighth Floor",
+      "description": "Visit the eighth floor of Glitch Tower.",
+      "order": 10,
+      "panorama": {
+        "tileUrlTemplate": "/panoramas/placeholder/{z}/{f}/{y}/{x}.svg",
+        "previewUrl": "/panoramas/placeholder/equirect.svg",
+        "initialView": {
+          "yaw": 0,
+          "pitch": 0,
+          "fov": 1.2
+        },
+        "minFov": 0.5,
+        "maxFov": 2.4
+      },
+      "gallery": [
+        {
+          "src": "/panoramas/placeholder/gallery-1.svg",
+          "alt": "Placeholder image one for the Eighth Floor gallery.",
+          "caption": "Eighth Floor placeholder image 1 of 3",
+          "order": 0
+        },
+        {
+          "src": "/panoramas/placeholder/gallery-2.svg",
+          "alt": "Placeholder image two for the Eighth Floor gallery.",
+          "caption": "Eighth Floor placeholder image 2 of 3",
+          "order": 1
+        },
+        {
+          "src": "/panoramas/placeholder/gallery-3.svg",
+          "alt": "Placeholder image three for the Eighth Floor gallery.",
+          "caption": "Eighth Floor placeholder image 3 of 3",
+          "order": 2
+        }
+      ]
+    },
+    {
+      "id": "ninth-floor",
+      "name": "Ninth Floor",
+      "description": "Visit the ninth floor of Glitch Tower.",
+      "order": 11,
+      "panorama": {
+        "tileUrlTemplate": "/panoramas/placeholder/{z}/{f}/{y}/{x}.svg",
+        "previewUrl": "/panoramas/placeholder/equirect.svg",
+        "initialView": {
+          "yaw": 0,
+          "pitch": 0,
+          "fov": 1.2
+        },
+        "minFov": 0.5,
+        "maxFov": 2.4
+      },
+      "gallery": [
+        {
+          "src": "/panoramas/placeholder/gallery-1.svg",
+          "alt": "Placeholder image one for the Ninth Floor gallery.",
+          "caption": "Ninth Floor placeholder image 1 of 3",
+          "order": 0
+        },
+        {
+          "src": "/panoramas/placeholder/gallery-2.svg",
+          "alt": "Placeholder image two for the Ninth Floor gallery.",
+          "caption": "Ninth Floor placeholder image 2 of 3",
+          "order": 1
+        },
+        {
+          "src": "/panoramas/placeholder/gallery-3.svg",
+          "alt": "Placeholder image three for the Ninth Floor gallery.",
+          "caption": "Ninth Floor placeholder image 3 of 3",
+          "order": 2
+        }
+      ]
     }
   ]
 }

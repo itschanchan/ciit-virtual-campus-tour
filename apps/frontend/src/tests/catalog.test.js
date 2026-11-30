@@ -13,6 +13,26 @@ describe('catalog validation', () => {
     expect(result.errors).toEqual([])
   })
 
+  it('provides three distinct gallery images for every location', () => {
+    catalogData.locations.forEach((location) => {
+      expect(location.gallery).toHaveLength(3)
+
+      const orders = location.gallery.map((image) => image.order)
+      expect(orders).toEqual([0, 1, 2])
+
+      const sources = new Set()
+
+      location.gallery.forEach((image) => {
+        expect(image.src).toContain('/panoramas/placeholder/gallery-')
+        expect(image.alt.trim()).not.toBe('')
+        expect(image.caption.trim()).not.toBe('')
+        sources.add(image.src)
+      })
+
+      expect(sources.size).toBe(3)
+    })
+  })
+
   it('requires a version, default location, and at least one location', () => {
     const catalog = cloneCatalog()
     delete catalog.version
@@ -34,8 +54,9 @@ describe('catalog validation', () => {
     const result = validateCatalog(catalog)
 
     expect(result.valid).toBe(false)
-    expect(result.errors).toContain('locations[1].id must be unique.')
-    expect(result.errors).toContain('locations[1].order must be unique.')
+    const duplicateIndex = catalog.locations.length - 1
+    expect(result.errors).toContain(`locations[${duplicateIndex}].id must be unique.`)
+    expect(result.errors).toContain(`locations[${duplicateIndex}].order must be unique.`)
   })
 
   it('requires a default location that exists', () => {
@@ -46,16 +67,6 @@ describe('catalog validation', () => {
 
     expect(result.valid).toBe(false)
     expect(result.errors).toContain('defaultLocationId must match a location id.')
-  })
-
-  it('requires a narration transcript when narration is present', () => {
-    const catalog = cloneCatalog()
-    catalog.locations[0].narration.transcript = ''
-
-    const result = validateCatalog(catalog)
-
-    expect(result.valid).toBe(false)
-    expect(result.errors).toContain('locations[0].narration.transcript is required.')
   })
 
   it('requires panorama placeholders and a valid field of view', () => {
@@ -90,13 +101,21 @@ describe('catalog validation', () => {
       ...catalog.locations[0],
       id: 'glitch-tower-library',
       name: 'Glitch Tower Library',
-      order: 1,
+      order: 12,
     })
 
     const locations = getSortedLocations(catalog)
 
     expect(locations.map((location) => location.id)).toEqual([
       'glitch-tower-lobby',
+      'ug-ground',
+      'fourth-floor',
+      'fifth-floor',
+      'fifth-mezzanine',
+      'sixth-floor',
+      'seventh-floor',
+      'eighth-floor',
+      'ninth-floor',
       'glitch-tower-library',
     ])
   })
