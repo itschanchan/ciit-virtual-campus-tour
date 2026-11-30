@@ -9,6 +9,7 @@ import AnalyticsEvent from './models/AnalyticsEvents.js'
 import AdminRoutes from './routes/AdminRoutes.js'
 import AnalyticsRoutes from './routes/AnalyticsRoutes.js'
 import AuthRoutes from './routes/AuthRoutes.js'
+import GalleryRoutes from './routes/GalleryRoutes.js'
 import { errorHandler, notFoundHandler } from './utils/errors.js'
 
 // Middlewares
@@ -56,7 +57,7 @@ const ALLOWED_ORIGINS = ['http://localhost:5173', 'http://localhost:5174']
 // const cors = require("cors"); // creates an instance of the cors package.
 const app = express()
 
-app.use(express.json())
+app.use(express.json({ limit: '15mb' }))
 app.use(cookieParser())
 
 app.use(
@@ -83,6 +84,7 @@ app.use(
 app.use('/api/admins', AdminRoutes)
 app.use('/api/admin', AuthRoutes)
 app.use('/api/analytics', AnalyticsRoutes)
+app.use('/api/gallery', GalleryRoutes)
 
 app.get("/api/admins", verifyToken, (req, res) => {
   res.json({ message: "Success" });
