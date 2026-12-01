@@ -8,6 +8,7 @@ import DescriptionIcon from "@mui/icons-material/Description";
 import PhotoCameraIcon from "@mui/icons-material/PhotoCamera";
 import { usePrefersReducedMotion } from "../lib/motion";
 import { isNarrowViewport } from "../lib/viewport";
+import { readTranscriptOpen, writeTranscriptOpen, readTranscriptScroll, writeTranscriptScroll } from "../lib/transcriptStorage";
 import FloorDirectoryDialog from "./FloorDirectoryDialog";
 import NarrationTranscript from "./NarrationTranscript";
 import GalleryDialog from "./GalleryDialog";
@@ -39,9 +40,14 @@ export default function FloatingMenu({
 }) {
   // Narration state (existing)
   const audioRef = useRef(null);
-  const [transcriptOpen, setTranscriptOpen] = useState(false);
+  const transcriptContainerRef = useRef(null);
   const lastClick = useRef(0);
   const GUARD_MS = 600;
+
+  // Transcript persistence state - initialized from localStorage (shared open flag)
+  const [transcriptOpen, setTranscriptOpen] = useState(() => {
+    return readTranscriptOpen();
+  });
 
   // Floor directory modal state (maps button)
   const [directoryOpen, setDirectoryOpen] = useState(false);
@@ -62,8 +68,8 @@ export default function FloatingMenu({
   // narration audio stays mounted above this flag so playback survives.
   const hidePanel = sidebarCoversOverlays;
 
-  // A new recording replaces the previous one from the beginning and closes
-  // the transcript so it can never show another recording's text.
+  // A new recording replaces the previous one from the beginning and resets
+  // that floor's scroll position so stale content is never shown at an old position.
   useEffect(() => {
     const audio = audioRef.current;
     if (!audio) {
@@ -71,8 +77,10 @@ export default function FloatingMenu({
     }
     audio.pause();
     audio.currentTime = 0;
-    setTranscriptOpen(false);
-  }, [narration?.audioSrc]);
+    if (floorLabel) {
+      writeTranscriptScroll(floorLabel, 0);
+    }
+  }, [narration?.audioSrc, floorLabel]);
 
   // Apply the requested status to the single audio element. The play click
   // also calls play() directly so browsers keep the user activation.
@@ -103,6 +111,36 @@ export default function FloatingMenu({
       audio.muted = muted;
     }
   }, [muted]);
+
+  // Persist transcript open/closed state (shared across floors)
+  useEffect(() => {
+    writeTranscriptOpen(transcriptOpen);
+  }, [transcriptOpen]);
+
+  // Restore scroll position when transcript opens
+  useEffect(() => {
+    if (!transcriptOpen || !floorLabel || !transcriptContainerRef.current) {
+      return;
+    }
+    const scrollTop = readTranscriptScroll(floorLabel);
+    if (scrollTop > 0) {
+      // Use requestAnimationFrame to ensure the element is rendered
+      requestAnimationFrame(() => {
+        if (transcriptContainerRef.current) {
+          transcriptContainerRef.current.scrollTop = scrollTop;
+        }
+      });
+    }
+  }, [transcriptOpen, floorLabel]);
+
+  // Save scroll position on scroll
+  const handleTranscriptScroll = (event) => {
+    if (!floorLabel) {
+      return;
+    }
+    const scrollTop = event.currentTarget.scrollTop;
+    writeTranscriptScroll(floorLabel, scrollTop);
+  };
 
   function handleMapOpen() {
     setDirectoryOpen(true);
@@ -376,7 +414,9 @@ export default function FloatingMenu({
             <div className="overflow-hidden">
               <div
                 id="floating-menu-transcript"
+                ref={transcriptContainerRef}
                 className="compact:max-h-36 mt-[0.8rem] max-h-44 overflow-y-auto pt-[0.8rem]"
+                onScroll={handleTranscriptScroll}
               >
                 <h3 className="compact:text-[0.85rem] mb-[0.4rem] text-[0.95rem]">
                   Transcript
