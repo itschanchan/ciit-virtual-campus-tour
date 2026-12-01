@@ -7,6 +7,9 @@ import { fileURLToPath } from "url";
 import connectDB, { isDatabaseReady } from "./config/db.js";
 import AnalyticsEvent from "./models/AnalyticsEvents.js";
 import AdminRoutes from "./routes/AdminRoutes.js";
+import AdminLocationsRoutes from "./src/routes/adminLocations.js";
+import PublicLocationsRoutes from "./src/routes/publicLocations.js";
+import PublicTranscriptsRoutes from "./src/routes/publicTranscripts.js";
 import AnalyticsRoutes from "./routes/AnalyticsRoutes.js";
 import AuthRoutes from "./routes/AuthRoutes.js";
 import GalleryRoutes from "./routes/GalleryRoutes.js";
@@ -104,11 +107,22 @@ app.use(
 
 app.use("/api/admins", AdminRoutes);
 app.use("/api/admin", AuthRoutes);
+app.use("/api/admin", AdminLocationsRoutes);
+app.use("/api/locations", PublicLocationsRoutes);
+app.use("/api/public", PublicTranscriptsRoutes);
 app.use("/api/analytics", AnalyticsRoutes);
 app.use("/api/gallery", GalleryRoutes);
 
 app.get("/api/admins", verifyToken, (req, res) => {
   res.json({ message: "Success" });
+});
+
+// Lightweight health probe used by the admin overview status card.
+app.get("/api/health", (req, res) => {
+  res.json({
+    status: "ok",
+    mongodb: isDatabaseReady() ? "connected" : "disconnected",
+  });
 });
 
 app.get("/welcome", (req, res) => {

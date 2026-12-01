@@ -13,7 +13,8 @@ const verifyToken = (req, res, next) => {
   }
 
   try {
-    const decoded = jwt.verify(token, process.env.JWT_SECRET)
+    const secret = process.env.ACCESS_TOKEN_SECRET || process.env.JWT_SECRET
+    const decoded = jwt.verify(token, secret)
     req.user = decoded
     next()
   } catch (error) {

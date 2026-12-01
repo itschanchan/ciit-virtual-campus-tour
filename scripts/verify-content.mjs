@@ -120,6 +120,11 @@ function assetPathFromUrl(url) {
     return null
   }
 
+  // Skip API endpoints - they are dynamic and don't exist as static files
+  if (url.startsWith('/api/')) {
+    return null
+  }
+
   const clean = url.split('?')[0].split('#')[0]
   return path.join(publicDir, clean.slice(1))
 }

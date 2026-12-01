@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useTour } from "../context/useTour";
+import { fetchFloorStates } from "../api/floorStates";
 import { getFloorForLocation } from "../lib/floorSceneMap";
 import { getFloorGalleryImages } from "../lib/floorGallery";
 import Header from "./Header";
@@ -38,6 +39,30 @@ export default function Layout() {
       : (currentLocation?.gallery ?? []);
 
   const [activeView] = useState("panorama");
+  const [disabledFloors, setDisabledFloors] = useState([]);
+
+  useEffect(() => {
+    let active = true;
+
+    fetchFloorStates()
+      .then((data) => {
+        if (!active) {
+          return;
+        }
+
+        const disabledIds = (data.floors ?? [])
+          .filter((floor) => !floor.isEnabled)
+          .map((floor) => floor.id);
+        setDisabledFloors(disabledIds);
+      })
+      .catch(() => {
+        // Availability falls back to the built-in floor rules when the API is offline.
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
 
   useEffect(() => {
     function handleKeyDown(event) {
@@ -96,6 +121,7 @@ export default function Layout() {
           onClose={() => setSidebarOpen(false)}
           onOpen={() => setSidebarOpen(true)}
           logoUrl="/img/ciit_glitch_virtual_tour_logo.png"
+          disabledFloors={disabledFloors}
         />
 
         <main

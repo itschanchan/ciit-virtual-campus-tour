@@ -106,4 +106,15 @@ const authService = {
   },
 };
 
+// Guard used by callers and tests to fail fast when auth config is missing.
+export function createAdminAuthService({ jwtSecret } = {}) {
+  const secret = jwtSecret ?? process.env.JWT_SECRET
+
+  if (!secret) {
+    throw new Error('JWT_SECRET is required.')
+  }
+
+  return authService
+}
+
 export default authService;

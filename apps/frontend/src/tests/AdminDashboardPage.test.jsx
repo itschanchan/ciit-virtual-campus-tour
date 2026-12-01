@@ -15,6 +15,22 @@ function createFetchMock() {
       }
     }
 
+    if (url === '/api/admin/locations') {
+      return { ok: true, json: async () => ({ floors: [] }) }
+    }
+
+    if (url === '/api/admin/status') {
+      return {
+        ok: true,
+        json: async () => ({
+          mongodb: 'connected',
+          analyticsIndexes: 'ensured',
+          api: 'running',
+          checkedAt: new Date().toISOString(),
+        }),
+      }
+    }
+
     return { ok: true, json: async () => ({ status: 'ok' }) }
   })
 }
@@ -49,7 +65,7 @@ describe('Admin dashboard', () => {
     expect(await screen.findByText('Location galleries')).toBeInTheDocument()
 
     fireEvent.click(screen.getByRole('button', { name: 'Locations' }))
-    expect(await screen.findByText('Tour locations')).toBeInTheDocument()
+    expect(await screen.findByText('Tour Floor Management')).toBeInTheDocument()
 
     fireEvent.click(screen.getByRole('button', { name: 'Settings' }))
     expect(await screen.findByText('Tour and account settings')).toBeInTheDocument()
