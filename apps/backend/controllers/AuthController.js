@@ -1,5 +1,17 @@
 import authService from "../services/AuthService.js";
 
+// In production the frontend and API live on different domains, so the
+// refresh cookie must be allowed cross-site (SameSite=None with Secure).
+function refreshCookieOptions() {
+  const isProduction = process.env.NODE_ENV === "production";
+
+  return {
+    httpOnly: true,
+    secure: isProduction,
+    sameSite: isProduction ? "none" : "strict",
+  };
+}
+
 const authController = {
   // POST /api/admin/login
   login: async (req, res) => {
@@ -14,9 +26,7 @@ const authController = {
       // Store the refresh token in an httpOnly cookie so JavaScript cannot read it
       // This protects against XSS attacks
       res.cookie("refreshToken", refreshToken, {
-        httpOnly: true, // JS cannot access this cookie
-        secure: process.env.NODE_ENV === "production", // HTTPS only in production
-        sameSite: "strict",
+        ...refreshCookieOptions(),
         maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days in milliseconds
       });
 
@@ -96,11 +106,7 @@ const authController = {
     try {
       // await authService.logout();
       // Clear the httpOnly refresh token cookie
-      res.clearCookie("refreshToken", {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === "production",
-        sameSite: "strict",
-      });
+      res.clearCookie("refreshToken", refreshCookieOptions());
       res.status(200).json({ status: "success", message: "Logout successful" });
     } catch (error) {
       res.status(500).json({ error: error.message });

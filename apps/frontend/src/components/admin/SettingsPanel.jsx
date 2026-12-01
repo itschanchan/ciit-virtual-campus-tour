@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { getSortedLocations } from '../../lib/catalog'
 import { getDefaultLocationId } from '../../lib/adminContent'
+import { buildApiUrl } from '../../lib/api'
 
 const INPUT_CLASS =
   'mt-1 w-full rounded-lg border border-slate-600 bg-slate-950 px-3 py-2 text-slate-50 outline-none focus:border-cyan-400'
@@ -38,7 +39,7 @@ function PasswordForm({ user }) {
       setSubmitting(true)
       setStatus({ type: '', message: '' })
 
-      const response = await fetch(`/api/admins/${user.id}/activate`, {
+      const response = await fetch(buildApiUrl(`/api/admins/${user.id}/activate`), {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
