@@ -1,5 +1,9 @@
 const cache = new Map()
 
+function isApiTranscriptUrl(src) {
+  return src && src.startsWith('/api/public/transcripts/')
+}
+
 async function loadTranscript(src) {
   if (!src) {
     return null
@@ -16,7 +20,14 @@ async function loadTranscript(src) {
       return null
     }
 
-    const text = await response.text()
+    let text
+    if (isApiTranscriptUrl(src)) {
+      const data = await response.json()
+      text = data.transcript ?? ''
+    } else {
+      text = await response.text()
+    }
+
     const trimmed = text.trim()
 
     if (!trimmed) {

@@ -19,7 +19,7 @@
       "sceneId": "0-lg---1",
       "audioSrc": "/voice/CIIT_Glitch_Virtual_Campus_Recording_1.mp3",
       "transcriptId": "transcript-1",
-      "transcriptSrc": "/transcripts/CIIT_Glitch_Virtual_Campus_Transcript_1.md"
+      "transcriptSrc": "/api/public/transcripts/LG"
     },
     {
       "id": "voice-2",
@@ -28,7 +28,7 @@
       "sceneId": "1-lg---2",
       "audioSrc": "/voice/CIIT_Glitch_Virtual_Campus_Recording_2.mp3",
       "transcriptId": "transcript-2",
-      "transcriptSrc": "/transcripts/CIIT_Glitch_Virtual_Campus_Transcript_2.md"
+      "transcriptSrc": "/api/public/transcripts/LG"
     },
     {
       "id": "voice-3",
@@ -37,7 +37,7 @@
       "sceneId": null,
       "audioSrc": "/voice/CIIT_Glitch_Virtual_Campus_Recording_3.mp3",
       "transcriptId": "transcript-3",
-      "transcriptSrc": "/transcripts/CIIT_Glitch_Virtual_Campus_Transcript_3.md"
+      "transcriptSrc": "/api/public/transcripts/UG"
     },
     {
       "id": "voice-4",
@@ -46,7 +46,7 @@
       "sceneId": null,
       "audioSrc": "/voice/CIIT_Glitch_Virtual_Campus_Recording_4.mp3",
       "transcriptId": "transcript-4",
-      "transcriptSrc": "/transcripts/CIIT_Glitch_Virtual_Campus_Transcript_4.md"
+      "transcriptSrc": "/api/public/transcripts/4F"
     },
     {
       "id": "voice-5",
@@ -55,7 +55,7 @@
       "sceneId": null,
       "audioSrc": "/voice/CIIT_Glitch_Virtual_Campus_Recording_5.mp3",
       "transcriptId": "transcript-5",
-      "transcriptSrc": "/transcripts/CIIT_Glitch_Virtual_Campus_Transcript_5.md"
+      "transcriptSrc": "/api/public/transcripts/5F"
     },
     {
       "id": "voice-6",
@@ -64,7 +64,7 @@
       "sceneId": null,
       "audioSrc": "/voice/CIIT_Glitch_Virtual_Campus_Recording_6.mp3",
       "transcriptId": "transcript-6",
-      "transcriptSrc": "/transcripts/CIIT_Glitch_Virtual_Campus_Transcript_6.md"
+      "transcriptSrc": "/api/public/transcripts/5M"
     },
     {
       "id": "voice-7",
@@ -73,7 +73,7 @@
       "sceneId": null,
       "audioSrc": "/voice/CIIT_Glitch_Virtual_Campus_Recording_7.mp3",
       "transcriptId": "transcript-7",
-      "transcriptSrc": "/transcripts/CIIT_Glitch_Virtual_Campus_Transcript_7.md"
+      "transcriptSrc": "/api/public/transcripts/6F"
     },
     {
       "id": "voice-8",
@@ -82,7 +82,7 @@
       "sceneId": null,
       "audioSrc": "/voice/CIIT_Glitch_Virtual_Campus_Recording_8.mp3",
       "transcriptId": "transcript-8",
-      "transcriptSrc": "/transcripts/CIIT_Glitch_Virtual_Campus_Transcript_8.md"
+      "transcriptSrc": "/api/public/transcripts/7F"
     },
     {
       "id": "voice-9",
@@ -91,7 +91,7 @@
       "sceneId": null,
       "audioSrc": "/voice/CIIT_Glitch_Virtual_Campus_Recording_9.mp3",
       "transcriptId": "transcript-9",
-      "transcriptSrc": "/transcripts/CIIT_Glitch_Virtual_Campus_Transcript_9.md"
+      "transcriptSrc": "/api/public/transcripts/8F"
     },
     {
       "id": "voice-10",
@@ -100,7 +100,7 @@
       "sceneId": null,
       "audioSrc": "/voice/CIIT_Glitch_Virtual_Campus_Recording_10.mp3",
       "transcriptId": "transcript-10",
-      "transcriptSrc": "/transcripts/CIIT_Glitch_Virtual_Campus_Transcript_10.md"
+      "transcriptSrc": "/api/public/transcripts/9F"
     }
   ]
 }

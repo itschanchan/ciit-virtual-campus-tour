@@ -1,7 +1,7 @@
 // Best-effort analytics tracking for the public tour.
 // The backend contract lives in apps/backend/utils/analytics.js.
 
-const ENDPOINT = '/api/analytics/events'
+import { buildApiUrl } from './api.js'
 
 export const SESSION_STORAGE_KEY = 'ciit_analytics_session'
 
@@ -106,7 +106,7 @@ function createEventId(prefix) {
 
 async function sendEvent(payload) {
   try {
-    await fetch(ENDPOINT, {
+    await fetch(buildApiUrl('/api/analytics/events'), {
       method: 'POST',
       credentials: 'include',
       headers: { 'Content-Type': 'application/json' },

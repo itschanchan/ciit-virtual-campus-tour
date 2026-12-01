@@ -11,7 +11,7 @@ import adminService from "../services/AdminService.js";
 const adminController = {
   getMyProfile: async (req, res) => {
     try {
-      const adminId = req.admin.adminId;
+      const adminId = req.user?.adminId || req.admin?.adminId;
       const admin = await adminService.getAdminDetails(adminId);
       res.status(200).json({ status: "success", data: admin });
     } catch (error) {

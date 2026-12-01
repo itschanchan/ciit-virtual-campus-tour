@@ -1,6 +1,5 @@
 import { Router } from 'express'
-// import verifyToken from '../middleware/verifyToken.js'
-// import { requireRole } from '../middleware/authorize.js'
+import verifyToken from '../middleware/verifyToken.js'
 import adminController from '../controllers/AdminController.js'
 
 const router = Router()
@@ -17,11 +16,11 @@ const router = Router()
     - PATCH /admins/:id/activate - Activate a Admin account
 */
 
-router.get('/me', adminController.getMyProfile)
-router.get('/:id', adminController.getAdminDetails)
-router.post('/', adminController.createAdmin)
-router.put('/:id', adminController.updateAdmin)
-router.delete('/:id', adminController.deleteAdmin)
-router.patch('/:id/activate', adminController.changePassword)
+router.get('/me', verifyToken, adminController.getMyProfile)
+router.get('/:id', verifyToken, adminController.getAdminDetails)
+router.post('/', verifyToken, adminController.createAdmin)
+router.put('/:id', verifyToken, adminController.updateAdmin)
+router.delete('/:id', verifyToken, adminController.deleteAdmin)
+router.patch('/:id/activate', verifyToken, adminController.changePassword)
 
 export default router

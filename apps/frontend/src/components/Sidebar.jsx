@@ -151,15 +151,22 @@ function SidebarLogo({ logoUrl }) {
   );
 }
 
-function FloorButton({ floor, location, current, onSelect, onLocked }) {
-  const locked = LOCKED_FLOORS.has(floor);
+function FloorButton({
+  floor,
+  location,
+  current,
+  onSelect,
+  onLocked,
+  adminDisabled,
+}) {
+  const locked = LOCKED_FLOORS.has(floor) || adminDisabled;
   const available = Boolean(location?.panorama);
   const disabled = !locked && !available;
   const status = getFloorStatus(location);
 
   function handleClick(event) {
     if (locked) {
-      onLocked(floor, event);
+      onLocked(floor, event, adminDisabled ? "off-limits" : "coming-soon");
       return;
     }
 
@@ -222,7 +229,13 @@ function FloorButton({ floor, location, current, onSelect, onLocked }) {
   );
 }
 
-function FloorPair({ entries, currentLocationId, onSelect, onLocked }) {
+function FloorPair({
+  entries,
+  currentLocationId,
+  onSelect,
+  onLocked,
+  disabledFloorSet,
+}) {
   return (
     <div
       role="group"
@@ -237,13 +250,20 @@ function FloorPair({ entries, currentLocationId, onSelect, onLocked }) {
           current={location?.id === currentLocationId}
           onSelect={onSelect}
           onLocked={onLocked}
+          adminDisabled={disabledFloorSet.has(floor)}
         />
       ))}
     </div>
   );
 }
 
-function FloorRow({ row, currentLocationId, onSelect, onLocked }) {
+function FloorRow({
+  row,
+  currentLocationId,
+  onSelect,
+  onLocked,
+  disabledFloorSet,
+}) {
   if (row.kind === "pair") {
     return (
       <FloorPair
@@ -251,6 +271,7 @@ function FloorRow({ row, currentLocationId, onSelect, onLocked }) {
         currentLocationId={currentLocationId}
         onSelect={onSelect}
         onLocked={onLocked}
+        disabledFloorSet={disabledFloorSet}
       />
     );
   }
@@ -264,11 +285,18 @@ function FloorRow({ row, currentLocationId, onSelect, onLocked }) {
       current={location?.id === currentLocationId}
       onSelect={onSelect}
       onLocked={onLocked}
+      adminDisabled={disabledFloorSet.has(floor)}
     />
   );
 }
 
-function FloorList({ items, currentLocationId, onSelect, onLocked }) {
+function FloorList({
+  items,
+  currentLocationId,
+  onSelect,
+  onLocked,
+  disabledFloorSet,
+}) {
   const rows = buildFloorRows(items);
 
   return (
@@ -281,6 +309,7 @@ function FloorList({ items, currentLocationId, onSelect, onLocked }) {
               currentLocationId={currentLocationId}
               onSelect={onSelect}
               onLocked={onLocked}
+              disabledFloorSet={disabledFloorSet}
             />
           </li>
         ))}
@@ -297,6 +326,7 @@ export default function Sidebar({
   onClose,
   onOpen,
   logoUrl,
+  disabledFloors = [],
 }) {
   const [notice, setNotice] = useState(null);
   const [noticeOpen, setNoticeOpen] = useState(false);
@@ -309,6 +339,7 @@ export default function Sidebar({
   const noticeOpenRef = useRef(false);
   const lastPopoverFloorRef = useRef(null);
   const floorItems = buildFloorItems(locations);
+  const disabledFloorSet = new Set(disabledFloors);
 
   // Closing the sidebar must cancel the notice so it cannot reappear on reopen.
   if (sidebarWasOpen !== open) {
@@ -405,10 +436,11 @@ export default function Sidebar({
     }
   }
 
-  function handleLockedFloor(floor, event) {
+  function handleLockedFloor(floor, event, reason = "coming-soon") {
     const nextNotice = {
       floor,
       anchorEl: event.currentTarget,
+      reason,
     };
 
     acknowledgeActivation(event.currentTarget);
@@ -494,6 +526,7 @@ export default function Sidebar({
               currentLocationId={currentLocationId}
               onSelect={handleSelect}
               onLocked={handleLockedFloor}
+              disabledFloorSet={disabledFloorSet}
             />
 
             <div
@@ -591,7 +624,9 @@ export default function Sidebar({
         }}
       >
         <p className="m-0 px-4 py-2 text-sm font-bold">
-          {notice?.floor} is coming soon.
+          {notice?.reason === "off-limits"
+            ? `${notice?.floor} is off limits.`
+            : `${notice?.floor} is coming soon.`}
         </p>
       </Popover>
     </>

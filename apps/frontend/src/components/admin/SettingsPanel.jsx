@@ -1,117 +1,156 @@
-import { useState } from 'react'
+import { useState, useCallback } from 'react'
 import { getSortedLocations } from '../../lib/catalog'
 import { getDefaultLocationId } from '../../lib/adminContent'
-import { buildApiUrl } from '../../lib/api'
+import { adminLocationsApi } from '../../api/adminLocationsApi'
 
 const INPUT_CLASS =
   'mt-1 w-full rounded-lg border border-slate-600 bg-slate-950 px-3 py-2 text-slate-50 outline-none focus:border-cyan-400'
 const CARD_CLASS = 'rounded-2xl border border-slate-700 bg-slate-900 p-6'
 
-function PasswordForm({ user }) {
-  const [form, setForm] = useState({ currentPassword: '', newPassword: '', confirmPassword: '' })
-  const [status, setStatus] = useState({ type: '', message: '' })
-  const [submitting, setSubmitting] = useState(false)
+function AccountSettingsForm({ user, updateUser }) {
+  const [username, setUsername] = useState(user?.username || '')
+  const [email, setEmail] = useState(user?.email || '')
+  const [currentPassword, setCurrentPassword] = useState('')
+  const [newPassword, setNewPassword] = useState('')
+  const [confirmPassword, setConfirmPassword] = useState('')
+  const [message, setMessage] = useState({ type: '', text: '' })
+  const [saving, setSaving] = useState(false)
 
-  function handleChange(event) {
-    const { name, value } = event.target
-    setForm((current) => ({ ...current, [name]: value }))
-  }
+  const hasChanges = username !== user?.username || email !== user?.email || newPassword
 
-  async function handleSubmit(event) {
+  const handleSubmit = useCallback(async (event) => {
     event.preventDefault()
 
-    if (!user?.id) {
-      setStatus({ type: 'error', message: 'Your admin id is unavailable. Please sign in again.' })
+    if (!currentPassword) {
+      setMessage({ type: 'error', text: 'Current password is required' })
       return
     }
 
-    if (form.newPassword.length < 8) {
-      setStatus({ type: 'error', message: 'New password must be at least 8 characters.' })
+    if (newPassword && newPassword.length < 8) {
+      setMessage({ type: 'error', text: 'New password must be at least 8 characters' })
       return
     }
 
-    if (form.newPassword !== form.confirmPassword) {
-      setStatus({ type: 'error', message: 'New passwords do not match.' })
+    if (newPassword !== confirmPassword) {
+      setMessage({ type: 'error', text: 'New passwords do not match' })
+      return
+    }
+
+    if (!hasChanges) {
+      setMessage({ type: 'error', text: 'No changes to save' })
+      return
+    }
+
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      setMessage({ type: 'error', text: 'Invalid email format' })
       return
     }
 
     try {
-      setSubmitting(true)
-      setStatus({ type: '', message: '' })
+      setSaving(true)
+      setMessage({ type: '', text: '' })
 
-      const response = await fetch(buildApiUrl(`/api/admins/${user.id}/activate`), {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          currentPassword: form.currentPassword,
-          newPassword: form.newPassword,
-        }),
+      const data = await adminLocationsApi.updateSettings({
+        username: username.trim() || undefined,
+        email: email.trim() || undefined,
+        currentPassword,
+        newPassword: newPassword || undefined,
       })
 
-      const data = await response.json()
-      if (!response.ok) {
-        throw new Error(data?.message || 'Password change failed.')
+      // Update user context with new data
+      if (data.token && updateUser) {
+        updateUser(data.user)
       }
 
-      setForm({ currentPassword: '', newPassword: '', confirmPassword: '' })
-      setStatus({ type: 'success', message: 'Password changed successfully.' })
-    } catch (error) {
-      setStatus({ type: 'error', message: error.message })
+      setMessage({ type: 'success', text: 'Settings updated successfully' })
+      setCurrentPassword('')
+      setNewPassword('')
+      setConfirmPassword('')
+    } catch (err) {
+      setMessage({ type: 'error', text: err.message })
     } finally {
-      setSubmitting(false)
+      setSaving(false)
     }
-  }
+  }, [currentPassword, newPassword, confirmPassword, hasChanges, username, email, updateUser])
 
   return (
-    <form onSubmit={handleSubmit} className="mt-4 space-y-3">
-      <label className="block text-sm text-slate-200">
-        Current password
+    <form onSubmit={handleSubmit} className="mt-4 space-y-4">
+      <div>
+        <label className="block text-sm text-slate-200">Username</label>
         <input
-          name="currentPassword"
-          type="password"
-          value={form.currentPassword}
-          onChange={handleChange}
+          value={username}
+          onChange={(event) => setUsername(event.target.value)}
           className={INPUT_CLASS}
+          maxLength={50}
+          disabled={saving}
+          pattern="[a-zA-Z0-9_]+"
+          title="Alphanumeric and underscore only"
         />
-      </label>
-      <label className="block text-sm text-slate-200">
-        New password
+      </div>
+
+      <div>
+        <label className="block text-sm text-slate-200">Email</label>
         <input
-          name="newPassword"
-          type="password"
-          value={form.newPassword}
-          onChange={handleChange}
+          type="email"
+          value={email}
+          onChange={(event) => setEmail(event.target.value)}
           className={INPUT_CLASS}
+          maxLength={100}
+          disabled={saving}
         />
-      </label>
-      <label className="block text-sm text-slate-200">
-        Confirm new password
+      </div>
+
+      <div>
+        <label className="block text-sm text-slate-200">Current Password</label>
         <input
-          name="confirmPassword"
           type="password"
-          value={form.confirmPassword}
-          onChange={handleChange}
+          value={currentPassword}
+          onChange={(event) => setCurrentPassword(event.target.value)}
           className={INPUT_CLASS}
+          disabled={saving}
+          required
+          autoComplete="current-password"
         />
-      </label>
-      {status.message ? (
-        <p
-          role="status"
-          className={`rounded-lg px-3 py-2 text-sm ${
-            status.type === 'success'
-              ? 'border border-cyan-400/40 bg-cyan-500/10 text-cyan-200'
-              : 'border border-rose-400/40 bg-rose-500/10 text-rose-200'
-          }`}
-        >
-          {status.message}
+      </div>
+
+      <div>
+        <label className="block text-sm text-slate-200">New Password (leave blank to keep current)</label>
+        <input
+          type="password"
+          value={newPassword}
+          onChange={(event) => setNewPassword(event.target.value)}
+          className={INPUT_CLASS}
+          minLength={8}
+          maxLength={128}
+          disabled={saving}
+          autoComplete="new-password"
+        />
+      </div>
+
+      <div>
+        <label className="block text-sm text-slate-200">Confirm New Password</label>
+        <input
+          type="password"
+          value={confirmPassword}
+          onChange={(event) => setConfirmPassword(event.target.value)}
+          className={INPUT_CLASS}
+          disabled={saving}
+          autoComplete="new-password"
+        />
+      </div>
+
+      {message.text && (
+        <p className={`rounded-lg px-3 py-2 text-sm ${message.type === 'success' ? 'border border-cyan-400/40 bg-cyan-500/10 text-cyan-200' : 'border border-rose-400/40 bg-rose-500/10 text-rose-200'}`} role="status">
+          {message.text}
         </p>
-      ) : null}
+      )}
+
       <button
         type="submit"
-        disabled={submitting}
-        className="rounded-lg bg-cyan-500 px-4 py-2 text-sm font-semibold text-slate-950 transition hover:bg-cyan-400 disabled:cursor-not-allowed disabled:opacity-60"
+        disabled={saving || !hasChanges}
+        className="rounded-lg bg-cyan-500 px-4 py-2 text-sm font-semibold text-slate-950 transition hover:bg-cyan-400 disabled:opacity-50 disabled:cursor-not-allowed"
       >
-        {submitting ? 'Updating...' : 'Change password'}
+        {saving ? 'Saving...' : 'Save Changes'}
       </button>
     </form>
   )
@@ -127,7 +166,7 @@ function downloadContent(content) {
   URL.revokeObjectURL(url)
 }
 
-export default function SettingsPanel({ user, catalog, content, commit, onResetAll }) {
+export default function SettingsPanel({ user, updateUser, catalog, content, commit, onResetAll }) {
   const locations = getSortedLocations(catalog)
   const defaultId = getDefaultLocationId(catalog, content)
 
@@ -207,7 +246,8 @@ export default function SettingsPanel({ user, catalog, content, commit, onResetA
             <dd className="truncate text-slate-100">{user?.id || 'Unavailable'}</dd>
           </div>
         </dl>
-        <PasswordForm user={user} />
+        <p className="mt-4 text-sm text-slate-400">Current password required for any changes. Username and email changes take effect immediately.</p>
+        <AccountSettingsForm user={user} updateUser={updateUser} />
       </section>
 
       <section className={CARD_CLASS}>

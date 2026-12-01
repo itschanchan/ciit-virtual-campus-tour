@@ -12,7 +12,7 @@ const adminProfile = {
 
 const validToken = jwt.sign(
   { sub: "admin-1", role: "admin", username: "admin" },
-  process.env.JWT_SECRET || "test-secret"
+  process.env.ACCESS_TOKEN_SECRET || process.env.JWT_SECRET || "test-secret"
 );
 
 const adminControllerState = vi.hoisted(() => ({
@@ -49,10 +49,10 @@ const adminControllerState = vi.hoisted(() => ({
 vi.mock("../controllers/AdminController.js", () => ({
   default: {
     getMyProfile: (...args) => adminControllerState.getMyProfile(...args),
-    getUserDetails: (...args) => adminControllerState.getUserDetails(...args),
-    createUser: (...args) => adminControllerState.createUser(...args),
-    updateUser: (...args) => adminControllerState.updateUser(...args),
-    deleteUser: (...args) => adminControllerState.deleteUser(...args),
+    getAdminDetails: (...args) => adminControllerState.getUserDetails(...args),
+    createAdmin: (...args) => adminControllerState.createUser(...args),
+    updateAdmin: (...args) => adminControllerState.updateUser(...args),
+    deleteAdmin: (...args) => adminControllerState.deleteUser(...args),
     changePassword: (...args) => adminControllerState.changePassword(...args),
     login: (...args) => adminControllerState.login(...args),
     logout: (...args) => adminControllerState.logout(...args),
