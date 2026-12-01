@@ -157,6 +157,24 @@ describe('Sidebar', () => {  beforeEach(() => {
     expect(screen.queryByText(/coming soon/)).not.toBeInTheDocument()
   })
 
+  it('marks an admin-disabled floor as off limits and blocks navigation', () => {
+    const onSelect = vi.fn()
+    render(
+      <Sidebar
+        locations={[firstLocation, secondLocation]}
+        currentLocationId={firstLocation.id}
+        open
+        onSelect={onSelect}
+        disabledFloors={['UG']}
+      />,
+    )
+
+    fireEvent.click(screen.getByRole('button', { name: /^UG OFF LIMITS$/ }))
+
+    expect(onSelect).not.toHaveBeenCalled()
+    expect(screen.getByRole('status')).toHaveTextContent('UG is off limits.')
+  })
+
   it('keeps a single complete message while hiding without a blank duplicate', () => {
     render(
       <Sidebar

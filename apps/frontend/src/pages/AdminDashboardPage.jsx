@@ -22,7 +22,7 @@ const SECTIONS = [
   { id: 'analytics', label: 'Analytics' },
 ]
 
-function DashboardSection({ section, user, content, commit, onNavigate, onResetAll }) {
+function DashboardSection({ section, user, updateUser, content, commit, onNavigate, onResetAll }) {
   if (section === 'gallery') {
     return <GalleryManagerPanel catalog={catalogData} content={content} commit={commit} />
   }
@@ -35,6 +35,7 @@ function DashboardSection({ section, user, content, commit, onNavigate, onResetA
     return (
       <SettingsPanel
         user={user}
+        updateUser={updateUser}
         catalog={catalogData}
         content={content}
         commit={commit}
@@ -58,7 +59,7 @@ function DashboardSection({ section, user, content, commit, onNavigate, onResetA
 }
 
 export default function AdminDashboardPage({ onNavigate }) {
-  const { user, logout } = useAuth()
+  const { user, logout, updateUser } = useAuth()
   const [activeSection, setActiveSection] = useState('overview')
   const [content, setContent] = useState(readAdminContent)
 
@@ -89,9 +90,10 @@ export default function AdminDashboardPage({ onNavigate }) {
       <DashboardSection
         section={activeSection}
         user={user}
+        updateUser={updateUser}
         content={content}
         commit={commit}
-        onNavigate={setActiveSection}
+        onNavigate={onNavigate}
         onResetAll={handleResetAll}
       />
     </AdminLayout>

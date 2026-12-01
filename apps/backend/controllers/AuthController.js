@@ -1,4 +1,5 @@
 import authService from "../services/AuthService.js";
+import { attachSessionCookie, clearSessionCookie } from "../utils/auth.js";
 
 // In production the frontend and API live on different domains, so the
 // refresh cookie must be allowed cross-site (SameSite=None with Secure).
@@ -30,6 +31,10 @@ const authController = {
         maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days in milliseconds
       });
 
+      // Also keep the short-lived access token in an httpOnly cookie so the
+      // protected routes can authenticate with the browser's credentials.
+      attachSessionCookie(res, accessToken);
+
       // Return the short-lived access token in the response body
       // The client stores this in memory (React state), NOT in localStorage
       res.status(200).json({
@@ -54,6 +59,8 @@ const authController = {
       }
 
       const user = await authService.getSessionUser(refreshToken);
+      const { accessToken } = await authService.refreshAccessToken(refreshToken);
+      attachSessionCookie(res, accessToken);
       res.status(200).json({ user });
     } catch (error) {
       res.status(401).json({ error: "Invalid session" });
@@ -92,6 +99,8 @@ const authController = {
       const { accessToken } =
         await authService.refreshAccessToken(refreshToken);
 
+      attachSessionCookie(res, accessToken);
+
       res.status(200).json({
         status: "success",
         accessToken,
@@ -105,8 +114,9 @@ const authController = {
   logout: async (req, res) => {
     try {
       // await authService.logout();
-      // Clear the httpOnly refresh token cookie
+      // Clear the httpOnly refresh token and access token cookies
       res.clearCookie("refreshToken", refreshCookieOptions());
+      clearSessionCookie(res);
       res.status(200).json({ status: "success", message: "Logout successful" });
     } catch (error) {
       res.status(500).json({ error: error.message });
