@@ -185,6 +185,9 @@ export default function GalleryManagerPanel({ catalog, content, commit }) {
         )
       } catch {
         // The local gallery stays available when the backend is offline.
+        if (!cancelled) {
+          setFeedback('Loaded local gallery. The server could not be reached.')
+        }
       }
     }
 

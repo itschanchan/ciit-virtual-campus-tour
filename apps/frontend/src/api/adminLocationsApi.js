@@ -1,7 +1,9 @@
-import { buildApiUrl } from '../lib/api';
+import { buildApiUrl, readJson } from '../lib/api';
 
-async function request(url, options) {
-  return fetch(url, {
+const SERVICE_UNAVAILABLE = 'Unable to reach the admin service. Please try again later.';
+
+async function request(url, options, env) {
+  return fetch(buildApiUrl(url, env), {
     ...options,
     credentials: 'include',
     headers: {
@@ -11,11 +13,12 @@ async function request(url, options) {
   });
 }
 
-async function parseResponse(response) {
-  const data = await response.json();
+async function parseResponse(response, env) {
+  const data = await readJson(response, env);
 
   if (!response.ok) {
-    throw new Error(data.error?.message || data.error || 'Request failed');
+    const message = data?.error?.message ?? data?.error ?? SERVICE_UNAVAILABLE;
+    throw new Error(message);
   }
 
   return data;
@@ -23,8 +26,8 @@ async function parseResponse(response) {
 
 // Refresh the short-lived access token using the httpOnly refresh cookie.
 // Returns true when the browser received a fresh access token cookie.
-async function refreshSession() {
-  const response = await fetch(buildApiUrl('/api/admin/refresh'), {
+async function refreshSession(env) {
+  const response = await fetch(buildApiUrl('/api/admin/refresh', env), {
     method: 'POST',
     credentials: 'include',
   });
@@ -32,39 +35,39 @@ async function refreshSession() {
   return response.ok;
 }
 
-async function fetchWithAuth(url, options = {}) {
-  let response = await request(url, options);
+async function fetchWithAuth(url, options = {}, env) {
+  let response = await request(url, options, env);
 
   if (response.status === 401) {
-    const refreshed = await refreshSession();
+    const refreshed = await refreshSession(env);
     if (refreshed) {
-      response = await request(url, options);
+      response = await request(url, options, env);
     }
   }
 
-  return parseResponse(response);
+  return parseResponse(response, env);
 }
 
 export const adminLocationsApi = {
-  getFloors: () => fetchWithAuth(buildApiUrl('/api/admin/locations')),
+  getFloors: (env) => fetchWithAuth('/api/admin/locations', {}, env),
 
-  updateFloor: (floorId, data) => fetchWithAuth(buildApiUrl(`/api/admin/locations/${floorId}`), {
+  updateFloor: (floorId, data, env) => fetchWithAuth(`/api/admin/locations/${floorId}`, {
     method: 'PUT',
     body: JSON.stringify(data),
-  }),
+  }, env),
 
-  resetFloorTranscript: (floorId) => fetchWithAuth(buildApiUrl(`/api/admin/locations/${floorId}/reset`), {
+  resetFloorTranscript: (floorId, env) => fetchWithAuth(`/api/admin/locations/${floorId}/reset`, {
     method: 'POST',
-  }),
+  }, env),
 
-  getDefaultTranscript: (floorId) => fetchWithAuth(buildApiUrl(`/api/admin/locations/${floorId}/transcript/default`)),
+  getDefaultTranscript: (floorId, env) => fetchWithAuth(`/api/admin/locations/${floorId}/transcript/default`, {}, env),
 
-  getStatus: () => fetchWithAuth(buildApiUrl('/api/admin/status')),
+  getStatus: (env) => fetchWithAuth('/api/admin/status', {}, env),
 
-  getSettings: () => fetchWithAuth(buildApiUrl('/api/admin/settings')),
+  getSettings: (env) => fetchWithAuth('/api/admin/settings', {}, env),
 
-  updateSettings: (data) => fetchWithAuth(buildApiUrl('/api/admin/settings'), {
+  updateSettings: (data, env) => fetchWithAuth('/api/admin/settings', {
     method: 'PUT',
     body: JSON.stringify(data),
-  }),
+  }, env),
 };

@@ -14,7 +14,7 @@ export default defineConfig([
       reactRefresh.configs.vite,
     ],
     languageOptions: {
-      globals: globals.browser,
+      globals: { ...globals.browser, ...globals.node, process: 'readonly' },
       parserOptions: { ecmaFeatures: { jsx: true } },
     },
   },
