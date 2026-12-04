@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { AuthContext } from './AuthContextType'
-import { buildApiUrl } from '../lib/api'
+import { buildApiUrl, readJson } from '../lib/api'
 
 const ADMIN_TAB_SESSION_KEY = 'ciit-admin-tab-session'
+const SERVICE_UNAVAILABLE_MESSAGE = 'Unable to reach the admin service. Please try again later.'
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null)
@@ -25,8 +26,8 @@ export function AuthProvider({ children }) {
         return false
       }
 
-      const data = await response.json()
-      const sessionUser = data.user ?? null
+      const data = await readJson(response)
+      const sessionUser = data?.user ?? null
 
       if (!sessionUser) {
         sessionStorage.removeItem(ADMIN_TAB_SESSION_KEY)
@@ -71,14 +72,14 @@ export function AuthProvider({ children }) {
       body: JSON.stringify(credentials),
     })
 
-    const data = await response.json()
+    const data = await readJson(response)
 
     if (!response.ok) {
-      const message = data?.error?.message ?? 'Invalid credentials'
+      const message = data?.error?.message ?? SERVICE_UNAVAILABLE_MESSAGE
       throw new Error(message)
     }
 
-    const sessionUser = data.user ?? null
+    const sessionUser = data?.user ?? null
     if (sessionUser) {
       sessionStorage.setItem(ADMIN_TAB_SESSION_KEY, 'active')
     }
@@ -93,6 +94,8 @@ export function AuthProvider({ children }) {
         method: 'POST',
         credentials: 'include',
       })
+    } catch {
+      // Ignore network errors; local cleanup happens regardless
     } finally {
       sessionStorage.removeItem(ADMIN_TAB_SESSION_KEY)
       setUser(null)

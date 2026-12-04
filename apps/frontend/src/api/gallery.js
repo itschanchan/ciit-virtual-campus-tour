@@ -1,25 +1,23 @@
-async function readPayload(response) {
-  try {
-    return await response.json()
-  } catch {
-    return null
-  }
-}
+import { buildApiUrl, readJson } from '../lib/api.js'
 
 function createRequestError(response, payload) {
-  const message = payload?.message ?? `${response.status} ${response.statusText}`
+  const message = payload?.error?.message ?? payload?.message ?? `${response.status} ${response.statusText}`
   const error = new Error(message)
   error.status = response.status
   return error
 }
 
-export async function fetchGalleries() {
-  const response = await fetch('/api/gallery', {
+function fetchApi(url, options, env) {
+  return fetch(buildApiUrl(url, env), options)
+}
+
+export async function fetchGalleries(env) {
+  const response = await fetchApi('/api/gallery', {
     credentials: 'include',
     headers: { Accept: 'application/json' },
     cache: 'no-store',
-  })
-  const payload = await readPayload(response)
+  }, env)
+  const payload = await readJson(response, env)
 
   if (!response.ok) {
     throw createRequestError(response, payload)
@@ -28,13 +26,13 @@ export async function fetchGalleries() {
   return Array.isArray(payload?.data) ? payload.data : []
 }
 
-export async function fetchGallery(locationId) {
-  const response = await fetch(`/api/gallery/${encodeURIComponent(locationId)}`, {
+export async function fetchGallery(locationId, env) {
+  const response = await fetchApi(`/api/gallery/${encodeURIComponent(locationId)}`, {
     credentials: 'include',
     headers: { Accept: 'application/json' },
     cache: 'no-store',
-  })
-  const payload = await readPayload(response)
+  }, env)
+  const payload = await readJson(response, env)
 
   if (!response.ok) {
     throw createRequestError(response, payload)
@@ -43,8 +41,8 @@ export async function fetchGallery(locationId) {
   return payload?.data ?? null
 }
 
-export async function saveGallery(locationId, images) {
-  const response = await fetch(`/api/gallery/${encodeURIComponent(locationId)}`, {
+export async function saveGallery(locationId, images, env) {
+  const response = await fetchApi(`/api/gallery/${encodeURIComponent(locationId)}`, {
     method: 'PUT',
     credentials: 'include',
     headers: {
@@ -52,8 +50,8 @@ export async function saveGallery(locationId, images) {
       'Content-Type': 'application/json',
     },
     body: JSON.stringify({ images }),
-  })
-  const payload = await readPayload(response)
+  }, env)
+  const payload = await readJson(response, env)
 
   if (!response.ok) {
     throw createRequestError(response, payload)
@@ -62,13 +60,13 @@ export async function saveGallery(locationId, images) {
   return payload?.data ?? null
 }
 
-export async function deleteGallery(locationId) {
-  const response = await fetch(`/api/gallery/${encodeURIComponent(locationId)}`, {
+export async function deleteGallery(locationId, env) {
+  const response = await fetchApi(`/api/gallery/${encodeURIComponent(locationId)}`, {
     method: 'DELETE',
     credentials: 'include',
     headers: { Accept: 'application/json' },
-  })
-  const payload = await readPayload(response)
+  }, env)
+  const payload = await readJson(response, env)
 
   if (!response.ok) {
     throw createRequestError(response, payload)

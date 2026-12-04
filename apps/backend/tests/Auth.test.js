@@ -15,6 +15,7 @@ const authState = vi.hoisted(() => ({
   },
   logout: async () => ({ ok: true }),
   getSessionUser: async () => null,
+  refreshAccessToken: async () => ({ accessToken: 'mock-access-token' }),
 }))
 
 vi.mock('../services/AuthService.js', () => ({
@@ -23,6 +24,7 @@ vi.mock('../services/AuthService.js', () => ({
     login: (...args) => authState.login(...args),
     logout: (...args) => authState.logout(...args),
     getSessionUser: (...args) => authState.getSessionUser(...args),
+    refreshAccessToken: (...args) => authState.refreshAccessToken(...args),
   },
 }))
 
@@ -105,6 +107,7 @@ describe('Admin auth routes', () => {
 
   it('returns the current session user when a valid cookie is present', async () => {
     authState.getSessionUser = async () => adminUser
+    authState.refreshAccessToken = async () => ({ accessToken: 'mock-access-token' })
 
     const response = await request(app)
       .get('/api/admin/session')
@@ -112,5 +115,42 @@ describe('Admin auth routes', () => {
       .expect(200)
 
     expect(response.body).toMatchObject({ user: { username: 'admin', role: 'admin' } })
+  })
+
+  it('returns 401 JSON when GET /api/admin/session has no cookie', async () => {
+    const response = await request(app)
+      .get('/api/admin/session')
+      .expect(401)
+
+    expect(response.body).toMatchObject({ error: 'No active session' })
+    expect(response.headers['content-type']).toMatch(/json/)
+  })
+
+  it('clears both refreshToken and token cookies on POST /api/admin/logout', async () => {
+    authState.logout = async () => ({ ok: true })
+    vi.stubEnv('NODE_ENV', 'production')
+
+    const response = await request(app)
+      .post('/api/admin/logout')
+      .expect(200)
+
+    expect(response.body).toMatchObject({ status: 'success', message: 'Logout successful' })
+
+    const cookies = response.headers['set-cookie'] || []
+    const refreshCookie = cookies.find((c) => c.startsWith('refreshToken='))
+    const tokenCookie = cookies.find((c) => c.startsWith('token='))
+
+    expect(refreshCookie).toBeDefined()
+    // Express clearCookie sets Expires to epoch instead of Max-Age=0
+    expect(refreshCookie).toMatch(/Expires=.*1970/)
+    expect(refreshCookie).toContain('SameSite=None')
+    expect(refreshCookie).toContain('Secure')
+    expect(refreshCookie).toContain('HttpOnly')
+
+    expect(tokenCookie).toBeDefined()
+    expect(tokenCookie).toMatch(/Expires=.*1970/)
+    expect(tokenCookie).toContain('SameSite=None')
+    expect(tokenCookie).toContain('Secure')
+    expect(tokenCookie).toContain('HttpOnly')
   })
 })
