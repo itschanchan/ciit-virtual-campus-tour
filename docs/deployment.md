@@ -217,16 +217,38 @@ curl https://<your-render-url>/welcome
 # 3. CORS preflight
 curl -H "Origin: https://ciit-virtual-campus-tour.vercel.app" \
      -H "Access-Control-Request-Method: POST" \
+     -H "Access-Control-Request-Headers: Content-Type" \
      -X OPTIONS \
      https://<your-render-url>/api/admin/login
 
-# 4. Test login (replace with real credentials)
+# 4. Test login with WRONG password (verifies body parsing works)
 curl -X POST https://<your-render-url>/api/admin/login \
   -H "Content-Type: application/json" \
   -H "Origin: https://ciit-virtual-campus-tour.vercel.app" \
-  -d '{"username":"admin","password":"yourpassword"}' \
-  --cookie-jar cookies.txt \
+  -d '{"username":"admin","password":"wrongpassword"}' \
   -v
+
+# Expected: {"error":{"code":"INVALID_CREDENTIALS","message":"Invalid username."}}
+# This proves req.body is parsed correctly
+
+# 5. Test login with REAL credentials (replace with actual admin credentials)
+curl -X POST https://<your-render-url>/api/admin/login \
+  -H "Content-Type: application/json" \
+  -H "Origin: https://ciit-virtual-campus-tour.vercel.app" \
+  -d '{"username":"YOUR_REAL_USERNAME","password":"YOUR_REAL_PASSWORD"}' \
+  -v
+
+# Expected: 200 OK with accessToken, user object, and Set-Cookie headers
+```
+
+### PowerShell (Windows) Version
+
+```powershell
+# Test login with WRONG password
+curl -X POST https://<your-render-url>/api/admin/login -H "Content-Type: application/json" -H "Origin: https://ciit-virtual-campus-tour.vercel.app" -d '{"username":"admin","password":"wrongpassword"}' -v
+
+# Test login with REAL credentials
+curl -X POST https://<your-render-url>/api/admin/login -H "Content-Type: application/json" -H "Origin: https://ciit-virtual-campus-tour.vercel.app" -d '{"username":"YOUR_REAL_USERNAME","password":"YOUR_REAL_PASSWORD"}' -v
 ```
 
 ---

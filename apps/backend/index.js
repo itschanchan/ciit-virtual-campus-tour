@@ -66,10 +66,7 @@ const PORT = process.env.PORT || 3000;
 // comma-separated CORS_ORIGINS environment variable.
 const DEFAULT_ALLOWED_ORIGINS = [
   "http://localhost:5173",
-  "http://localhost:5174",
   "https://ciit-virtual-campus-tour.vercel.app",
-  "https://ciit-virtual-campus-tour.vercel.app/admin",
-  "https://ciit-virtual-campus-tour.vercel.app/admin/login",
 ];
 const configuredOrigins = (process.env.CORS_ORIGINS ?? "")
   .split(",")
