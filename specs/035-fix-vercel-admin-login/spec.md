@@ -110,7 +110,7 @@ A visitor or administrator uses a feature that depends on the backend, such as t
 ## Assumptions
 
 - An administrator account already exists in the target database; this change does not create or seed accounts.
-- The backend runs as a separate, always-running service, matching the existing server startup and session design; the frontend remains statically hosted.
+- The backend runs as a separate, always-running service (e.g., Render, Railway, Fly.io), matching the existing server startup and session design; the frontend remains statically hosted on Vercel. Serverless function hosting (Vercel Functions, AWS Lambda, etc.) is explicitly out of scope for the backend.
 - The production frontend and backend are served over HTTPS.
 - Configuration changes require a new deployment because the frontend reads its backend origin at build time.
 - The database provider accepts connections from the deployed backend host.
@@ -120,3 +120,10 @@ A visitor or administrator uses a feature that depends on the backend, such as t
 - The Vercel project may be rooted at the repository root or at `apps/frontend`; verification covers the actual project settings.
 - No database schema changes and no new runtime dependencies are required.
 - The existing admin authentication behavior, roles, and session lifetime remain unchanged.
+
+## Clarifications
+
+### Session 2026-12-04
+
+- Q: Should the backend use Vercel serverless functions with @vercel/functions MongoDB pooling, or an always-running server? → A: Always-running server (Render or similar) with Express; serverless backend is out of scope.
+- Q: Confirm hosting choice for backend? → A: Keep always-running Render backend; deployment is manual via Render dashboard (no render.yaml Blueprint).
