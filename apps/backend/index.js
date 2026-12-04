@@ -46,7 +46,12 @@ if (!process.env.JWT_SECRET) {
   process.exit(1);
 }
 if (process.env.NODE_ENV !== "test") {
-  for (const key of ["MONGODB_URI", "MONGODB_NAME", "ACCESS_TOKEN_SECRET", "REFRESH_TOKEN_SECRET"]) {
+  for (const key of [
+    "MONGODB_URI",
+    "MONGODB_NAME",
+    "ACCESS_TOKEN_SECRET",
+    "REFRESH_TOKEN_SECRET",
+  ]) {
     if (!process.env[key]) {
       console.error(`${key} is required.`);
       process.exit(1);
@@ -76,6 +81,18 @@ const ALLOWED_ORIGINS = [...DEFAULT_ALLOWED_ORIGINS, ...configuredOrigins];
 const app = express();
 
 app.use(express.json({ limit: "15mb" }));
+
+// DEBUG: Log all requests to /api/admin/login
+app.use((req, res, next) => {
+  if (req.path === "/api/admin/login" && req.method === "POST") {
+    console.log("=== LOGIN REQUEST DEBUG ===");
+    console.log("Content-Type:", req.get("Content-Type"));
+    console.log("Body:", req.body);
+    console.log("Headers:", JSON.stringify(req.headers, null, 2));
+  }
+  next();
+});
+
 app.use(cookieParser());
 
 app.use(
