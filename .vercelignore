@@ -1,0 +1,20 @@
+# Exclude heavy static assets from Vercel clone/deployment
+# These should be served from CDN/object storage (Vercel Blob, S3, Cloudinary, etc.)
+apps/frontend/public/tiles/**
+apps/frontend/public/voice/**
+
+# Exclude backend from frontend deployment
+apps/backend/**
+!apps/backend/.env.example
+
+# Exclude spec docs
+specs/**
+
+# Exclude render config (backend only)
+render.yaml
+
+# Exclude scripts
+scripts/**
+
+# Exclude node_modules (already ignored by default, but explicit)
+**/node_modules/**
