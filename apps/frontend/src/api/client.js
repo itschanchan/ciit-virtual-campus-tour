@@ -1,9 +1,15 @@
-export async function fetchHealth({ signal, fetchImpl = globalThis.fetch } = {}) {
+import { buildApiUrl, readJson } from '../lib/api.js'
+
+function fetchApi(url, options, env) {
+  return fetch(buildApiUrl(url, env), options)
+}
+
+export async function fetchHealth({ signal, fetchImpl = globalThis.fetch, env } = {}) {
   if (typeof fetchImpl !== 'function') {
     throw new Error('Fetch is not available.')
   }
 
-  const response = await fetchImpl('/api/health', {
+  const response = await fetchImpl(buildApiUrl('/api/health', env), {
     signal,
     headers: { Accept: 'application/json' },
   })
@@ -12,30 +18,33 @@ export async function fetchHealth({ signal, fetchImpl = globalThis.fetch } = {})
     throw new Error('Backend status is unavailable.')
   }
 
-  return response.json()
+  return readJson(response, env)
 }
 
 export async function fetchAnalyticsSummary(range, options = {}) {
-  const { signal } = options
-  return fetch('/api/analytics/summary?range=' + range, {
+  const { signal, env } = options
+  const response = await fetchApi('/api/analytics/summary?range=' + range, {
     method: 'GET',
     credentials: 'include',
     headers: { Accept: 'application/json' },
     cache: 'no-store',
     signal,
-  }).then(resp => {
-    if (!resp.ok) {
-      if (resp.status === 401) {
-        const err = new Error('unauthorised')
-        err.code = 'unauthorised'
-        throw err
-      }
-      const err = new Error(`${resp.status} ${resp.statusText}`)
-      err.code = 'server-error'
+  }, env)
+
+  if (!response.ok) {
+    const payload = await readJson(response, env)
+    if (response.status === 401) {
+      const err = new Error('unauthorised')
+      err.code = 'unauthorised'
       throw err
     }
-    return resp.json()
-  })
+    const message = payload?.error?.message ?? `${response.status} ${response.statusText}`
+    const err = new Error(message)
+    err.code = 'server-error'
+    throw err
+  }
+
+  return readJson(response, env)
 }
 
 export async function checkBackendStatus(options) {

@@ -21,6 +21,7 @@ describe('startup behavior', () => {
     expect(typeof indexModule.default).toBe('function')
     expect(indexModule.createApp).toBeUndefined()
     expect(indexModule.readPort).toBeUndefined()
+    expect(indexModule.readPort).toBeUndefined()
     expect(indexModule.readNodeEnv).toBeUndefined()
   })
 
@@ -46,6 +47,50 @@ describe('startup behavior', () => {
 
     expect(result.status).toBe(1)
     expect(result.stderr).toContain('MONGODB_URI is required.')
+    expect(result.stdout).not.toContain('CIIT campus tour API listening')
+    expect(result.stdout).not.toContain('MongoDB connection established')
+  })
+
+  it('exits before listening when MONGODB_NAME is missing', () => {
+    const result = runImport({
+      NODE_ENV: 'development',
+      JWT_SECRET: 'test-only-jwt-secret',
+      MONGODB_URI: 'mongodb://localhost:27017/test',
+      MONGODB_NAME: '',
+    })
+
+    expect(result.status).toBe(1)
+    expect(result.stderr).toContain('MONGODB_NAME is required.')
+    expect(result.stdout).not.toContain('CIIT campus tour API listening')
+    expect(result.stdout).not.toContain('MongoDB connection established')
+  })
+
+  it('exits before listening when ACCESS_TOKEN_SECRET is missing', () => {
+    const result = runImport({
+      NODE_ENV: 'development',
+      JWT_SECRET: 'test-only-jwt-secret',
+      MONGODB_URI: 'mongodb://localhost:27017/test',
+      MONGODB_NAME: 'test',
+      ACCESS_TOKEN_SECRET: '',
+    })
+
+    expect(result.status).toBe(1)
+    expect(result.stderr).toContain('ACCESS_TOKEN_SECRET is required.')
+    expect(result.stdout).not.toContain('CIIT campus tour API listening')
+    expect(result.stdout).not.toContain('MongoDB connection established')
+  })
+
+  it('exits before listening when REFRESH_TOKEN_SECRET is missing', () => {
+    const result = runImport({
+      NODE_ENV: 'development',
+      JWT_SECRET: 'test-only-jwt-secret',
+      MONGODB_URI: 'mongodb://localhost:27017/test',
+      MONGODB_NAME: 'test',
+      REFRESH_TOKEN_SECRET: '',
+    })
+
+    expect(result.status).toBe(1)
+    expect(result.stderr).toContain('REFRESH_TOKEN_SECRET is required.')
     expect(result.stdout).not.toContain('CIIT campus tour API listening')
     expect(result.stdout).not.toContain('MongoDB connection established')
   })

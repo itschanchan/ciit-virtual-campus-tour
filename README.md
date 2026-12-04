@@ -120,3 +120,15 @@ Shareable `.opencode/` and `.specify/` configuration is committed. Only secrets,
 caches, build output, logs, editor state, coverage, and machine-local state are ignored. The
 authoritative policy is documented in `CONTRIBUTING.md`; run `npm run verify:ignore` after changing
 ignore rules.
+
+## Deployment
+
+See `docs/deployment.md` for the production deployment guide.
+
+**Required configuration** (set in hosting environments, never committed):
+- `VITE_API_BASE_URL` — Vercel build setting; the HTTPS origin of the backend service.
+- `MONGODB_URI` — Backend setting; the MongoDB Atlas connection string.
+- `JWT_SECRET`, `ACCESS_TOKEN_SECRET`, `REFRESH_TOKEN_SECRET` — Backend signing secrets.
+- `MONGODB_NAME`, `NODE_ENV=production`, and optional `CORS_ORIGINS` — Backend settings.
+
+The backend is deployed as a separate Render web service (see `render.yaml`). The frontend reads its API origin at build time via `VITE_API_BASE_URL`.

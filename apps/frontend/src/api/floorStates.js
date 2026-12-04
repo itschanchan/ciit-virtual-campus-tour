@@ -1,11 +1,12 @@
-import { buildApiUrl } from '../lib/api';
+import { buildApiUrl, readJson } from '../lib/api';
 
-export async function fetchFloorStates() {
-  const response = await fetch(buildApiUrl('/api/locations'));
+export async function fetchFloorStates(env) {
+  const response = await fetch(buildApiUrl('/api/locations', env));
 
   if (!response.ok) {
-    throw new Error('Failed to load floor availability.');
+    const payload = await readJson(response, env)
+    throw new Error(payload?.error?.message ?? 'Failed to load floor availability.')
   }
 
-  return response.json();
+  return readJson(response, env)
 }
