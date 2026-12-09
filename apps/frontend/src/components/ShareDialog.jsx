@@ -216,7 +216,7 @@ export default function ShareDialog({ open, onClose }) {
           </Alert>
         )}
 
-        <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2">
+        {/* <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2">
           {DESTINATIONS.map(({ key, label, text, Icon }) => (
             <Button
               key={key}
@@ -229,7 +229,7 @@ export default function ShareDialog({ open, onClose }) {
               {text}
             </Button>
           ))}
-        </div>
+        </div> */}
       </DialogContent>
 
       <DialogActions sx={{ paddingX: 3, paddingBottom: 2 }}>

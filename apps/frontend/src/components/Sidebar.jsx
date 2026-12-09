@@ -533,7 +533,7 @@ export default function Sidebar({
               data-testid="sidebar-action-row"
               className="narrow:gap-2 compact:pt-3 mt-auto flex flex-wrap items-center justify-center gap-3 pt-5"
             >
-              <a
+              {/* <a
                 href="https://www.ciit.edu.ph/"
                 target="_blank"
                 rel="noopener noreferrer"
@@ -542,7 +542,7 @@ export default function Sidebar({
               >
                 <LanguageIcon fontSize="small" />
                 <span>CIIT Website</span>
-              </a>
+              </a> */}
 
               <button
                 type="button"
