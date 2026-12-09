@@ -6,12 +6,14 @@ import VolumeOffIcon from "@mui/icons-material/VolumeOff";
 import MapIcon from "@mui/icons-material/Map";
 import DescriptionIcon from "@mui/icons-material/Description";
 import PhotoCameraIcon from "@mui/icons-material/PhotoCamera";
+import FeedbackIcon from "@mui/icons-material/Feedback";
 import { usePrefersReducedMotion } from "../lib/motion";
 import { isNarrowViewport } from "../lib/viewport";
 import { readTranscriptOpen, writeTranscriptOpen, readTranscriptScroll, writeTranscriptScroll } from "../lib/transcriptStorage";
 import FloorDirectoryDialog from "./FloorDirectoryDialog";
 import NarrationTranscript from "./NarrationTranscript";
 import GalleryDialog from "./GalleryDialog";
+import FeedbackDialog from "./FeedbackDialog";
 
 const STATUS_LABELS = {
   idle: "Narration ready.",
@@ -52,6 +54,10 @@ export default function FloatingMenu({
   // Floor directory modal state (maps button)
   const [directoryOpen, setDirectoryOpen] = useState(false);
   const mapButtonRef = useRef(null);
+
+  // Feedback dialog state
+  const [feedbackOpen, setFeedbackOpen] = useState(false);
+  const feedbackButtonRef = useRef(null);
 
   // On phones the sidebar spans the whole screen and covers anything under
   // it. On tablet and desktop it is narrower, so overlays stay visible and
@@ -150,6 +156,14 @@ export default function FloatingMenu({
     setDirectoryOpen(false);
   }
 
+  function handleFeedbackOpen() {
+    setFeedbackOpen(true);
+  }
+
+  function handleFeedbackClose() {
+    setFeedbackOpen(false);
+  }
+
   const handlePlayPause = () => {
     const now = Date.now();
     if (now - lastClick.current < GUARD_MS) {
@@ -232,6 +246,18 @@ export default function FloatingMenu({
           open={open}
           onClose={onClose}
           floorLabel={floorLabel}
+        />
+      )}
+
+      {/* Feedback dialog. Always mounted so focus management and
+      aria-hidden can toggle cleanly; skipped entirely while the compact
+      sidebar covers it. */}
+      {!hidePanel && (
+        <FeedbackDialog
+          open={feedbackOpen}
+          onClose={handleFeedbackClose}
+          returnFocusRef={feedbackButtonRef}
+          hidePanel={hidePanel}
         />
       )}
 
@@ -376,6 +402,21 @@ export default function FloatingMenu({
             onClick={onOpen}
           >
             <PhotoCameraIcon></PhotoCameraIcon>
+          </button>
+
+          {/* Feedback Button */}
+          <button
+            ref={feedbackButtonRef}
+            type="button"
+            className="bg-[#ece83a] text-black hover:bg-[#d4cf35] focus-visible:ring-[#ece83a] compact:min-h-9 compact:gap-[0.35rem] compact:px-3 compact:py-[0.4rem] inline-flex min-h-10 items-center justify-center gap-[0.45rem] rounded-full px-4 py-[0.55rem] font-bold transition-colors focus-visible:ring-2 focus-visible:outline-none"
+            onClick={handleFeedbackOpen}
+            aria-label="Open feedback dialog"
+            aria-expanded={feedbackOpen}
+            aria-controls="feedback-dialog"
+            aria-haspopup="dialog"
+          >
+            <FeedbackIcon fontSize="small" />
+            <span className="compact:hidden">Feedback</span>
           </button>
         </div>
 

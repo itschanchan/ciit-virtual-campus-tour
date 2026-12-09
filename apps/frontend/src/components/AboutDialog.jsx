@@ -10,7 +10,7 @@ const CREDITS = [
   "Presented by CIIT College of Innovation and Integrated Technology.",
   "Tour content, location descriptions, and narration produced by the CIIT community.",
   "Built with React, Marzipano, and Material UI.",
-  "Thank you to the CIIT students, faculty, and staff who shared their campus.",
+  "Thank you to the CIIT students, faculty, and staff who shared the Glitch Tower campus.",
 ];
 
 export default function AboutDialog({ open, onClose }) {
@@ -166,7 +166,7 @@ export default function AboutDialog({ open, onClose }) {
       </DialogContent>
 
       <p className="text-muted mt-4 mb-0 text-center text-[0.7rem]">
-        version 1.0.0
+        version 1.0.0-beta.1
       </p>
     </Dialog>
   );

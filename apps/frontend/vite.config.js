@@ -25,6 +25,25 @@ export default defineConfig({
   build: {
     // Validate API origin in Vercel production builds
     sourcemap: false,
+    // Build optimizations for faster builds and smaller bundles
+    cssCodeSplit: true,
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (id.includes('node_modules')) {
+            if (id.includes('react') || id.includes('react-dom')) return 'vendor-react';
+            if (id.includes('@mui') || id.includes('@emotion')) return 'vendor-mui';
+            if (id.includes('marzipano')) return 'vendor-marzipano';
+            if (id.includes('react-zoom-pan-pinch')) return 'vendor-utils';
+            return 'vendor';
+          }
+        },
+      },
+    },
+    // Reduce chunk size warnings threshold
+    chunkSizeWarningLimit: 1000,
+    // Faster modern target
+    target: 'es2022',
   },
   define: {
     'import.meta.env.VITE_API_BASE_URL': JSON.stringify(process.env.VITE_API_BASE_URL || ''),
