@@ -10,7 +10,7 @@ const CREDITS = [
   "Presented by CIIT College of Innovation and Integrated Technology.",
   "Tour content, location descriptions, and narration produced by the CIIT community.",
   "Built with React, Marzipano, and Material UI.",
-  "Thank you to the CIIT students, faculty, and staff who shared their campus.",
+  "Thank you to the CIIT students, faculty, and staff who shared the Glitch Tower campus.",
 ];
 
 export default function AboutDialog({ open, onClose }) {

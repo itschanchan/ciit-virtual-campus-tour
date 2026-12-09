@@ -22,17 +22,23 @@ function createFetchMock() {
       locations: [],
     }
 
+    function createMockResponse(data) {
+      const jsonString = JSON.stringify(data)
+      return {
+        ok: true,
+        status: 200,
+        json: async () => data,
+        text: async () => jsonString,
+      }
+    }
+
     // Respond based on URL
     if (url.includes('/api/analytics/summary')) {
       // If credentials include, return 200 with summary
       if (options?.credentials === 'include') {
         // Return stored summary for this range, or default
         const stored = storedSummaries[range] || defaultSummary
-        return {
-          ok: true,
-          status: 200,
-          json: async () => stored,
-        }
+        return createMockResponse(stored)
       }
       // No credentials -> 401
       return {
@@ -42,6 +48,7 @@ function createFetchMock() {
         json: async () => {
           throw new Error('unauthorised')
         },
+        text: async () => JSON.stringify({ error: 'unauthorised' }),
       }
     }
 
@@ -56,6 +63,7 @@ function createFetchMock() {
           json: async () => {
             throw new Error(`${resp.status} ${resp.statusText}`)
           },
+          text: async () => '',
         }
       }
       return {
@@ -63,6 +71,7 @@ function createFetchMock() {
         status: 200,
         statusText: 'OK',
         json: async () => resp,
+        text: async () => JSON.stringify(resp),
       }
     })
   })
