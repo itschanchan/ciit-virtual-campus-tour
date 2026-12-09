@@ -4,34 +4,38 @@ import AdminDashboardPage from '../pages/AdminDashboardPage'
 import { AuthProvider } from '../context/AuthContext'
 import { readAdminContent } from '../lib/adminContent'
 
+function createMockResponse(data) {
+  const jsonString = JSON.stringify(data)
+  return {
+    ok: true,
+    status: 200,
+    json: async () => data,
+    text: async () => jsonString,
+  }
+}
+
 function createFetchMock() {
   return vi.fn(async (url) => {
     if (url === '/api/admin/session') {
-      return {
-        ok: true,
-        json: async () => ({
-          user: { id: 'admin-1', username: 'admin', email: 'admin@ciit.edu.ph', role: 'admin' },
-        }),
-      }
+      return createMockResponse({
+        user: { id: 'admin-1', username: 'admin', email: 'admin@ciit.edu.ph', role: 'admin' },
+      })
     }
 
     if (url === '/api/admin/locations') {
-      return { ok: true, json: async () => ({ floors: [] }) }
+      return createMockResponse({ floors: [] })
     }
 
     if (url === '/api/admin/status') {
-      return {
-        ok: true,
-        json: async () => ({
-          mongodb: 'connected',
-          analyticsIndexes: 'ensured',
-          api: 'running',
-          checkedAt: new Date().toISOString(),
-        }),
-      }
+      return createMockResponse({
+        mongodb: 'connected',
+        analyticsIndexes: 'ensured',
+        api: 'running',
+        checkedAt: new Date().toISOString(),
+      })
     }
 
-    return { ok: true, json: async () => ({ status: 'ok' }) }
+    return createMockResponse({ status: 'ok' })
   })
 }
 
