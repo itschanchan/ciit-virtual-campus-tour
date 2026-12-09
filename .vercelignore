@@ -1,7 +1,7 @@
-# Exclude heavy static assets from Vercel clone/deployment
-# These should be served from CDN/object storage (Vercel Blob, S3, Cloudinary, etc.)
-apps/frontend/public/tiles/**
-apps/frontend/public/voice/**
+# Panorama tiles and narration audio are first-party assets.
+# Do NOT exclude apps/frontend/public/tiles or apps/frontend/public/voice here:
+# Vercel honours .vercelignore, so excluding them removes every tile and MP3
+# from the build output and the deployed site returns 404 for them.
 
 # Exclude backend from frontend deployment
 apps/backend/**

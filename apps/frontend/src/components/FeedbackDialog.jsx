@@ -155,12 +155,11 @@ export default function FeedbackDialog({
             className="airtable-embed"
             src="https://airtable.com/embed/apptyVZjNWANdzvVv/pag9yWSBUnylIbOoh/form"
             frameBorder="0"
-            onMouseWheel={() => {}}
+            onWheel={() => {}}
             width="100%"
             height="1000"
             style={iframeStyle}
             title="Feedback survey form"
-            allow="clipboard-write"
           />
         </div>
       </section>

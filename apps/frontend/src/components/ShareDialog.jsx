@@ -16,7 +16,6 @@ import ForumIcon from "@mui/icons-material/Forum";
 import IosShareIcon from "@mui/icons-material/IosShare";
 import WhatsAppIcon from "@mui/icons-material/WhatsApp";
 import XIcon from "@mui/icons-material/X";
-// import CheckIcon from '@mui/icons-material/Check';
 
 import {
   DISCORD_URL,
